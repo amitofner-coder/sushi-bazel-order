@@ -1,0 +1,33 @@
+name: Wolt Price Refresh - Sushi Bazel
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch Wolt menu and update prices.json
+        run: node scripts/fetch-wolt.js
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet prices.json; then echo "changed=false" >> $GITHUB_OUTPUT; else echo "changed=true" >> $GITHUB_OUTPUT; git diff prices.json; fi
+      - name: Create Pull Request with price changes (for approval)
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          title: '🔄 עדכון מחירי מנות בלבד מוולט - 1 לחודש'
+          body: |
+            נמצאו שינויים במחירי מנות בלבד (דמי משלוח ומינימום לא משתנים) של סושי בזל בוולט.
+            בדוק את prices.json לפני אישור - מחירים ידניים (גיוזה 59, קולה זכוכית 14) לא יידרסו בלי אישור.
+            מקור: https://wolt.com/he/isr/tel-aviv/restaurant/sushi-bar-bazel
+          branch: wolt-price-refresh
+          commit-message: 'chore: refresh prices from Wolt'

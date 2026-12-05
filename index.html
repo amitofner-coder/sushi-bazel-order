@@ -1,0 +1,132 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סושי בזל - בוגרשוב 33 | קופה + מטבח</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#fdf8f0;color:#222}header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #eee;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}.tabs{display:flex;gap:8px}.tabs button{padding:10px 18px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}.tabs button.active{background:#111;color:#fff}.wrap{max-width:1100px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}.card{background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden;cursor:pointer;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}.card img{width:100%;height:110px;object-fit:cover;display:block;background:#f3e8d8}.card .n{padding:8px 6px 2px;font-weight:800}.card .p{padding:0 0 8px;color:#0a7a2f;font-weight:800}.card.sel{outline:3px solid #111}.sec{background:#fff;border-radius:16px;padding:14px;margin:14px 0;border:1px solid #eee}.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:700px){.areas{grid-template-columns:repeat(2,1fr)}}.area{padding:12px;border:2px solid #eee;border-radius:12px;cursor:pointer;text-align:center;background:#fff}.area.sel{border-color:#111;background:#111;color:#fff}.area small{display:block;opacity:.8}input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:16px}button.primary{background:#111;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-size:18px;font-weight:800;cursor:pointer}.row{display:flex;gap:8px}.row>*{flex:1}.kcard{background:#fff;border:2px solid #eee;border-radius:16px;padding:14px;margin:10px 0}.kcard.orange{border-color:orange}.kcard.red{border-color:red}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px}.badge.new{background:#e8f7ee}.badge.prep{background:#fff3cd}.badge.ready{background:#d1ecf1}.sticker{border:2px dashed #111;padding:16px;background:#fff;border-radius:12px;white-space:pre-wrap}.paid{font-size:32px;font-weight:900;text-align:center;padding:10px;border-radius:10px;margin:10px 0}.paid.yes{background:#0a7a2f;color:#fff}.paid.no{background:#c00;color:#fff}.muted{color:#666;font-size:13px}.chg-new{color:#0a7a2f;font-weight:800}.chg-del{color:#c00;text-decoration:line-through}.flex{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:6px 10px;border:1px solid #ddd;border-radius:999px;cursor:pointer;background:#fff}.chip.on{background:#111;color:#fff}
+</style></head><body>
+<header><div><b>🍣 סושי בזל - בוגרשוב 33</b><div class="muted">קופה + מטבח משותף - Firebase</div></div><div class="tabs"><button id="tabCash" class="active" onclick="show('cash')">קופה</button><button id="tabKit" onclick="show('kit')">מטבח <span id="kitCount"></span></button></div></header>
+<div class="wrap">
+<div id="firebaseBox" class="sec" style="background:#fff8e1"><b>⚠️ חיבור Firebase לא הוגדר עדיין</b><p>האפליקציה תעבוד במצב מקומי עד שתדביק את ה-config שלך. הוראות מלאות בקובץ README.md</p><p class="muted">כדי לחבר: Firebase Console → Create project → Firestore Database → Web App → העתק את ה-config והדבק אותו בקובץ index.html במקום PASTE_YOUR_CONFIG</p></div>
+
+<!-- CASH -->
+<div id="cashView">
+<div class="sec"><h3 style="margin:0 0 8px">🔍 חיפוש / קטגוריה</h3><input id="search" placeholder="חפש מנה... קלאסי, פאד, סלמון..." oninput="renderMenu()"><div class="flex" id="cats"></div><div class="grid" id="menu"></div></div>
+
+<div class="sec"><h3 style="margin:0 0 8px">📍 בחירת אזור משלוח / איסוף עצמי</h3><div class="areas" id="areas"></div><div id="minBar" style="margin-top:10px"></div></div>
+
+<div class="sec"><h3>🧾 סל</h3><div id="cart"></div><div id="totals" style="font-weight:800;margin:10px 0"></div>
+<div class="row"><input id="custName" placeholder="שם לקוח *"><input id="custPhone" placeholder="טלפון *"></div>
+<input id="custAddr" placeholder="כתובת מלאה - רחוב, מספר, קומה, קוד כניסה">
+<input id="courier" placeholder="שליח (שם)">
+<textarea id="notes" placeholder="הערות - בלי גלוטן / אלרגיה / חריף..."></textarea>
+<div class="flex"><span class="chip" onclick="quickNote('בלי גלוטן')">בלי גלוטן</span><span class="chip" onclick="quickNote('בלי בוטנים - אלרגיה')">בלי בוטנים - אלרגיה</span><span class="chip" onclick="quickNote('חריף מאוד')">חריף מאוד</span><span class="chip" onclick="quickNote('בלי כוסברה')">בלי כוסברה</span><span class="chip" onclick="quickNote('רול מטוגן +7')">רול מטוגן +7 ₪</span></div>
+<div class="row" style="margin-top:10px"><label><input type="checkbox" id="paid" checked> שולם</label><label>תשלום <select id="payMethod"><option>אשראי</option><option>מזומן</option><option>ביט</option><option>אשראי טלפוני</option></select></label></div>
+<button class="primary" onclick="saveOrder()">סיים הזמנה • שמור לקופה + מטבח</button>
+<div id="saveMsg" class="muted"></div>
+</div>
+
+<div class="sec" id="stickerSec" style="display:none"><h3>🏷️ מדבקה</h3><div id="sticker" class="sticker"></div><div class="row" style="margin-top:10px"><button onclick="wa('order')">ווצאפ הזמנה</button><button onclick="wa('sticker')">ווצאפ מדבקה</button><button onclick="toggleStickerLang()">עברית / English</button></div></div>
+
+<div class="sec"><h3>📦 היסטוריה משותפת</h3><input id="histSearch" placeholder="חפש לפי שם / טלפון..." oninput="renderHist()"><div id="hist"></div></div>
+</div>
+
+<!-- KITCHEN -->
+<div id="kitView" style="display:none">
+<div class="sec"><b>👨‍🍳 תצוגת מטבח</b> <span class="muted">מתרענן אוטומטית כל 15 שניות + כפתור רענון</span> <button onclick="loadOrders()">רענון עכשיו</button><div id="kitchen"></div></div>
+</div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,updateDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// >>> החלף את זה ב-config שלך מ-Firebase <<<
+const firebaseConfig = { apiKey:"PASTE_YOUR_CONFIG", authDomain:"PASTE", projectId:"PASTE", storageBucket:"PASTE", messagingSenderId:"PASTE", appId:"PASTE" };
+let db=null, firebaseOn=false;
+try{ if(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE")){ const app=initializeApp(firebaseConfig); db=getFirestore(app); firebaseOn=true; document.getElementById('firebaseBox').style.display='none'; } }catch(e){ console.log(e); }
+let MENU=[
+ {id:'classic-salmon',name:'קלאסי סלמון',price:64,cat:'סושי',img:'images/classic-salmon.jpg'},
+ {id:'classic-tuna',name:'קלאסי טונה',price:74,cat:'סושי',img:'images/classic-tuna.jpg'},
+ {id:'spicy-tuna',name:'ספייסי טונה',price:74,cat:'סושי',img:'images/spicy-tuna.jpg'},
+ {id:'spicy-salmon',name:'ספייסי סלמון',price:74,cat:'סושי',img:'images/spicy-salmon.jpg'},
+ {id:'philadelphia',name:'פילדלפיה',price:74,cat:'סושי',img:'images/philadelphia.jpg'},
+ {id:'sunset',name:'סאנסט',price:84,cat:'סושי',img:'images/sunset.jpg'},
+ {id:'rainbow',name:'ריינבאו',price:84,cat:'סושי',img:'images/rainbow.jpg'},
+ {id:'dragon',name:'דראגון',price:84,cat:'סושי',img:'images/dragon.jpg'},
+ {id:'avocado',name:'אבוקדו רול',price:52,cat:'סושי',img:'images/avocado-roll.jpg'},
+ {id:'crunchy',name:'קרנצי',price:74,cat:'סושי',img:'images/crunchy.jpg'},
+ {id:'double-salmon',name:'דאבל סלמון',price:84,cat:'סושי',img:'images/double-salmon.jpg'},
+ {id:'salmon-tempura',name:'סלמון טמפורה',price:74,cat:'סושי',img:'images/salmon-tempura.jpg'},
+ {id:'futomaki',name:'פוטומאקי',price:64,cat:'סושי',img:'images/futomaki.jpg'},
+ {id:'russo',name:'רוסו רול',price:74,cat:'סושי',img:'images/russo.jpg'},
+ {id:'special-salmon',name:'ספיישל סלמון',price:84,cat:'סושי',img:'images/special-salmon.jpg'},
+ {id:'gyoza',name:'גיוזה',price:59,cat:'נשנושים',img:'images/gyoza.jpg'},
+ {id:'rice-cake',name:'רייס קייק',price:69,cat:'נשנושים',img:'images/rice-cake.jpg'},
+ {id:'edamame',name:'אדממה',price:29,cat:'נשנושים',img:'images/edamame.jpg'},
+ {id:'pickles',name:'חמוצים יפניים',price:26,cat:'נשנושים',img:'images/pickles.jpg'},
+ {id:'chicken-pop',name:'צ׳יקן פופקורן',price:57,cat:'נשנושים',img:'images/chicken-popcorn.jpg'},
+ {id:'naams',name:'נאמס ויאטנמי',price:59,cat:'נשנושים',img:'images/naams.jpg'},
+ {id:'pad-thai',name:'פאד תאי טופו',price:74,cat:'עיקריות',img:'images/pad-thai.jpg'},
+ {id:'pad-see-ew',name:'פאד סי יו',price:74,cat:'עיקריות',img:'images/pad-see-ew.jpg'},
+ {id:'yakisoba',name:'יאקיסובה',price:74,cat:'עיקריות',img:'images/yakisoba.jpg'},
+ {id:'pad-kapao',name:'פאד קפאו',price:82,cat:'עיקריות',img:'images/pad-kapao.jpg'},
+ {id:'ramen',name:'ראמן',price:82,cat:'עיקריות',img:'images/ramen.jpg'},
+ {id:'curry',name:'קארי',price:84,cat:'עיקריות',img:'images/curry.jpg'},
+ {id:'salmon-fillet',name:'פילה סלמון',price:104,cat:'עיקריות',img:'images/salmon-fillet.jpg'},
+ {id:'gado',name:'גאדו גאדו',price:64,cat:'עיקריות',img:'images/gado.jpg'},
+ {id:'somtam',name:'סום טאם קולורבי',price:64,cat:'עיקריות',img:'images/som-tam.jpg'},
+ {id:'viet-salad',name:'סלט ויאטנמי',price:64,cat:'עיקריות',img:'images/viet-salad.jpg'},
+ {id:'sand-vegan',name:'סנדוויץ טבעוני',price:54,cat:'סנדוויץ',img:'images/sandwich-vegan.jpg'},
+ {id:'sand-salmon',name:'סנדוויץ סלמון',price:64,cat:'סנדוויץ',img:'images/sandwich-salmon.jpg'},
+ {id:'ban-dennis',name:'באן דניס',price:64,cat:'סנדוויץ',img:'images/ban-dennis.jpg'},
+ {id:'combo-vegan',name:'קומבו טבעוני',price:74,cat:'קומבו',img:''},
+ {id:'bazel',name:'קומבו בזל',price:106,cat:'קומבו',img:''},
+ {id:'salmon-combo',name:'קומבו סלמון',price:138,cat:'קומבו',img:''},
+ {id:'tlv',name:'קומבו TLV',price:197,cat:'קומבו',img:''},
+ {id:'chirashi',name:'צ׳יראשי',price:47,cat:'סושי',img:''},
+ {id:'tataki',name:'טטאקי',price:64,cat:'סושי',img:''},
+ {id:'cola-glass',name:'קולה זכוכית',price:14,cat:'משקאות',img:'images/cola-glass.webp'},
+ {id:'cola-zero-glass',name:'קולה זירו זכוכית',price:14,cat:'משקאות',img:'images/cola-zero-glass.webp'},
+ {id:'cola-can',name:'קולה פחית',price:14,cat:'משקאות',img:'images/cola-can.webp'},
+ {id:'cola-zero-can',name:'קולה זירו פחית',price:14,cat:'משקאות',img:'images/cola-zero-can.webp'},
+ {id:'sprite',name:'ספרייט פחית',price:14,cat:'משקאות',img:'images/sprite-can.webp'},
+ {id:'water',name:'מים מינרלים',price:12,cat:'משקאות',img:'images/water.webp'},
+ {id:'soda',name:'סודה',price:12,cat:'משקאות',img:'images/soda.webp'},
+ {id:'orange',name:'מיץ תפוזים',price:16,cat:'משקאות',img:'images/orange.webp'},
+ {id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'images/perla.webp'},
+];
+let AREAS=[
+ {id:'center',name:'תל אביב מרכז',fee:15,min:150},
+ {id:'north',name:'תל אביב צפון',fee:20,min:200},
+ {id:'south',name:'תל אביב דרום',fee:20,min:200},
+ {id:'rg',name:'רמת גן',fee:20,min:250},
+ {id:'givatayim',name:'גבעתיים',fee:20,min:250},
+ {id:'pickup',name:'איסוף עצמי - בוגרשוב 33',fee:0,min:0},
+];
+let cart={}, area='center', catFilter='הכל', editingId=null, orders=[], stickerLang='he', lastOrder=null;
+window.show=(v)=>{ document.getElementById('cashView').style.display=v=='cash'?'block':'none'; document.getElementById('kitView').style.display=v=='kit'?'block':'none'; document.getElementById('tabCash').className=v=='cash'?'active':''; document.getElementById('tabKit').className=v=='kit'?'active':''; if(v=='kit') renderKitchen(); };
+window.quickNote=(t)=>{ let n=document.getElementById('notes'); n.value=n.value? n.value+' | '+t : t; };
+function renderCats(){ let cats=['הכל',...new Set(MENU.map(m=>m.cat))]; document.getElementById('cats').innerHTML=cats.map(c=>`<span class="chip ${c==catFilter?'on':''}" onclick="setCat('${c}')">${c}</span>`).join(''); }
+window.setCat=(c)=>{catFilter=c; renderCats(); renderMenu();};
+function renderMenu(){ let q=(document.getElementById('search').value||'').trim(); let list=MENU.filter(m=>(catFilter=='הכל'||m.cat==catFilter)&&(!q||m.name.includes(q))); document.getElementById('menu').innerHTML=list.map(m=>`<div class="card" onclick="addToCart('${m.id}')">${m.img?`<img src="${m.img}" onerror="this.style.display='none'">`:`<div style="height:110px;background:#f3e8d8;display:flex;align-items:center;justify-content:center;font-size:40px">🍣</div>`}<div class="n">${m.name}</div><div class="p">${m.price} ₪</div></div>`).join(''); }
+window.addToCart=(id)=>{ cart[id]=(cart[id]||0)+1; renderCart(); };
+window.changeQty=(id,d)=>{ cart[id]=(cart[id]||0)+d; if(cart[id]<=0) delete cart[id]; renderCart(); };
+function renderCart(){ let html=''; let sub=0; for(let id in cart){ let m=MENU.find(x=>x.id==id); if(!m) continue; let line=m.price*cart[id]; sub+=line; html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><span>${m.name} x ${cart[id]}</span><span><button onclick="changeQty('${id}',-1)">-</button> ${line} ₪ <button onclick="changeQty('${id}',1)">+</button></span></div>`; }
+ document.getElementById('cart').innerHTML=html||'הסל ריק'; let a=AREAS.find(x=>x.id==area); let fee=a? a.fee:0; let total=sub+fee; let missing=a? Math.max(0,a.min-sub):0; document.getElementById('totals').innerHTML=`סכום מנות: ${sub} ₪ • משלוח: ${fee} ₪ • <b>סה״כ: ${total} ₪</b>`; document.getElementById('minBar').innerHTML= a && a.min>0 ? (missing>0? `<div style="background:#ffe9e9;padding:10px;border-radius:10px">חסר עוד ${missing} ₪ למינימום של ${a.name} (${a.min} ₪)</div>`:`<div style="background:#e8f7ee;padding:10px;border-radius:10px">✅ עברת את המינימום של ${a.name}</div>`) : `<div style="background:#e8f7ee;padding:10px;border-radius:10px">איסוף עצמי - בוגרשוב 33 תל אביב • ללא מינימום</div>`; }
+function renderAreas(){ document.getElementById('areas').innerHTML=AREAS.map(a=>`<div class="area ${a.id==area?'sel':''}" onclick="setArea('${a.id}')"><b>${a.name}</b><small>${a.fee} ₪ משלוח • מינימום ${a.min} ₪</small></div>`).join(''); }
+window.setArea=(id)=>{ area=id; renderAreas(); renderCart(); };
+function buildOrderObj(){ let items=Object.keys(cart).map(id=>{let m=MENU.find(x=>x.id==id); return {id:m.id,name:m.name,price:m.price,qty:cart[id]};}); let sub=items.reduce((s,i)=>s+i.price*i.qty,0); let a=AREAS.find(x=>x.id==area); return {items,sub,fee:a.fee,total:sub+a.fee,area:a.name,areaId:a.id,customer:document.getElementById('custName').value,customerPhone:document.getElementById('custPhone').value,address:document.getElementById('custAddr').value,courier:document.getElementById('courier').value,notes:document.getElementById('notes').value,paid:document.getElementById('paid').checked,payMethod:document.getElementById('payMethod').value,status:'new',createdAt:Date.now(),changes:[]}; }
+window.saveOrder=async()=>{ let o=buildOrderObj(); if(!o.items.length) return alert('הסל ריק'); if(!o.customer||!o.customerPhone) return alert('חסר שם / טלפון'); let a=AREAS.find(x=>x.id==area); if(a.min>0 && o.sub<a.min) { if(!confirm(`מתחת למינימום של ${a.name} - חסר ${a.min-o.sub} ₪. להמשיך בכל זאת?`)) return; }
+ if(editingId){ let old=orders.find(x=>x.id==editingId); let added=o.items.filter(i=>!old.items.find(j=>j.id==i.id)).map(i=>`הוסיף ${i.qty}x ${i.name}`); let removed=old.items.filter(i=>!o.items.find(j=>j.id==i.id)).map(i=>`הסיר ${i.qty}x ${i.name}`); let log=[...added,...removed].join(', ')||'עדכן פרטים'; let ch=[...(old.changes||[]), {time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}), text:log}]; o.changes=ch; o.status=old.status; o.createdAt=old.createdAt; o.updatedAt=Date.now(); if(firebaseOn){ await updateDoc(doc(db,'orders',editingId), o); } else { let idx=orders.findIndex(x=>x.id==editingId); orders[idx]={...o,id:editingId}; localStorage.setItem('bazel_orders',JSON.stringify(orders)); } lastOrder={...o,id:editingId,number:old.number}; editingId=null; document.getElementById('saveMsg').innerText='✅ הזמנה עודכנה - המטבח רואה את השינוי'; }
+ else { o.number=(orders.length? Math.max(...orders.map(x=>x.number||0)):100)+1; if(firebaseOn){ let ref=await addDoc(collection(db,'orders'), o); lastOrder={...o,id:ref.id}; } else { o.id='local_'+Date.now(); orders.push(o); localStorage.setItem('bazel_orders',JSON.stringify(orders)); lastOrder=o; } document.getElementById('saveMsg').innerText='✅ הזמנה נשמרה - קופה + מטבח מעודכנים'; }
+ cart={}; renderCart(); renderSticker(); renderHist(); renderKitchen(); };
+function renderSticker(){ if(!lastOrder) return; document.getElementById('stickerSec').style.display='block'; let o=lastOrder; let items=o.items.map(i=>`${i.qty}x ${i.name} - ${i.price*i.qty} ₪`).join('\n'); let el=document.getElementById('sticker'); if(stickerLang=='he'){ el.innerText=`סושי בזל - בוגרשוב 33 תל אביב\nהזמנה #${o.number}\nלקוח: ${o.customer} | ${o.customerPhone}\nכתובת: ${o.address||'איסוף עצמי'}\nאזור: ${o.area} | שליח: ${o.courier||'-'}\n---\n${items}\n---\nמנות: ${o.sub} ₪ | משלוח: ${o.fee} ₪ | סה״כ: ${o.total} ₪\nהערות: ${o.notes||'-'}\n`; } else { el.innerText=`SUSHI BAZEL - Bograshov 33 Tel Aviv\nOrder #${o.number}\nCustomer: ${o.customer} | ${o.customerPhone}\nAddress: ${o.address||'Pickup'}\nArea: ${o.area} | Courier: ${o.courier||'-'}\n---\n${items}\n---\nSub: ${o.sub} | Delivery: ${o.fee} | Total: ${o.total}\nNotes: ${o.notes||'-'}`; }
+ let paidDiv=document.createElement('div'); paidDiv.className='paid '+(o.paid?'yes':'no'); paidDiv.innerText=o.paid?'שולם ✓ PAID':'לא שולם - לתשלום NOT PAID'; el.appendChild(paidDiv); }
+window.toggleStickerLang=()=>{ stickerLang=stickerLang=='he'?'en':'he'; renderSticker(); };
+window.wa=(type)=>{ if(!lastOrder) return; let o=lastOrder; let txt=`הזמנה #${o.number} - ${o.customer}\n${o.items.map(i=>`${i.qty}x ${i.name}`).join('\n')}\nסה״כ ${o.total} ₪ • ${o.paid?'שולם':'לא שולם'}\n${o.address}`; let phone=o.customerPhone.replace(/\D/g,''); if(phone.startsWith('0')) phone='972'+phone.slice(1); window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(txt)}`,'_top'); };
+function renderHist(){ let q=(document.getElementById('histSearch').value||'').toLowerCase(); let list=orders.filter(o=>!q||(o.customer||'').toLowerCase().includes(q)||(o.customerPhone||'').includes(q)).slice().reverse(); document.getElementById('hist').innerHTML=list.map(o=>`<div style="border:1px solid #eee;padding:10px;border-radius:12px;margin:8px 0"><b>#${o.number} - ${o.customer}</b> • ${o.total} ₪ • ${o.paid?'שולם':'לא שולם'} • ${o.status}<br><span class="muted">${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}</span><br><button onclick="editOrder('${o.id}')">ערוך הזמנה</button> <button onclick="dupOrder('${o.id}')">שכפל</button> <button onclick="setStatus('${o.id}','done')">סמן הושלם</button></div>`).join('')||'אין הזמנות'; }
+window.editOrder=(id)=>{ let o=orders.find(x=>x.id==id); if(!o) return; if(o.status=='out'){ if(!confirm('הזמנה זו כבר יצאה לשליח, בטוח לערוך?')) return; } editingId=id; cart={}; o.items.forEach(i=>cart[i.id]=i.qty); area=o.areaId||'center'; document.getElementById('custName').value=o.customer||''; document.getElementById('custPhone').value=o.customerPhone||''; document.getElementById('custAddr').value=o.address||''; document.getElementById('courier').value=o.courier||''; document.getElementById('notes').value=o.notes||''; document.getElementById('paid').checked=o.paid; renderAreas(); renderCart(); show('cash'); window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('saveMsg').innerText='✏️ עורך הזמנה #'+o.number+' - שמור כדי לעדכן את המטבח'; };
+window.dupOrder=(id)=>{ let o=orders.find(x=>x.id==id); if(!o) return; cart={}; o.items.forEach(i=>cart[i.id]=i.qty); document.getElementById('custName').value=o.customer||''; document.getElementById('custPhone').value=o.customerPhone||''; document.getElementById('custAddr').value=o.address||''; renderCart(); show('cash'); };
+window.setStatus=async(id,st)=>{ let o=orders.find(x=>x.id==id); if(!o) return; o.status=st; if(firebaseOn){ await updateDoc(doc(db,'orders',id),{status:st}); } else { localStorage.setItem('bazel_orders',JSON.stringify(orders)); renderHist(); renderKitchen(); } };
+function renderKitchen(){ let open=orders.filter(o=>['new','prep','ready'].includes(o.status)); document.getElementById('kitCount').innerText=open.length?`(${open.length})`:''; document.getElementById('kitchen').innerHTML=open.map(o=>{ let mins=Math.floor((Date.now()-o.createdAt)/60000); let cls=mins>45?'red':mins>25?'orange':''; let isAlert=o.notes && /גלוטן|בוטן|אלרג|חריף מאוד/.test(o.notes); return `<div class="kcard ${cls}"><div style="display:flex;justify-content:space-between"><b style="font-size:22px">#${o.number} - ${o.customer}</b><span>${mins} דק׳ • ${new Date(o.createdAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${isAlert?`<div style="background:#ffdddd;padding:8px;border-radius:8px;font-weight:800;margin:8px 0">⚠️ ${o.notes}</div>`:o.notes?`<div class="muted">הערות: ${o.notes}</div>`:''}${o.changes && o.changes.length?`<div style="background:#fff3cd;padding:8px;border-radius:8px;margin:8px 0"><b>עודכן ב-${o.changes[o.changes.length-1].time}:</b> ${o.changes[o.changes.length-1].text}</div>`:''}<div style="font-size:18px;line-height:1.8">${o.items.map(i=>{ let isNew=o.changes && o.changes.length && o.changes[o.changes.length-1].text.includes(i.name) && o.changes[o.changes.length-1].text.includes('הוסיף'); return `<div>${isNew?'<span class="chg-new">+ חדש! </span>':''}${i.qty}x ${i.name}</div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button onclick="setStatus('${o.id}','prep')">התחל הכנה</button><button onclick="setStatus('${o.id}','ready')">מוכנה</button><button onclick="setStatus('${o.id}','out')">יצאה לשליח</button><button onclick="editOrder('${o.id}')">ערוך</button></div></div>`; }).join('')||'אין הזמנות פתוחות 🎉'; }
+window.loadOrders=async()=>{ if(firebaseOn){ /* onSnapshot handles */ } else { try{ orders=JSON.parse(localStorage.getItem('bazel_orders')||'[]'); }catch(e){orders=[];} renderHist(); renderKitchen(); } };
+if(firebaseOn){ onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')), snap=>{ orders=snap.docs.map(d=>({id:d.id,...d.data()})); renderHist(); renderKitchen(); }); } else { loadOrders(); setInterval(loadOrders,15000); }
+renderCats(); renderMenu(); renderAreas(); renderCart(); renderHist();
+</script></body></html>
