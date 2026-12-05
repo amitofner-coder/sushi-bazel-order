@@ -73,6 +73,7 @@ let MENU=[
  {id:'gyoza',name:'גיוזה',price:59,cat:'נשנושים',img:'gyoza.jpg'},
  {id:'rice-cake',name:'רייס קייק',price:69,cat:'נשנושים',img:'rice-cake.jpg'},
  {id:'edamame',name:'אדממה',price:29,cat:'נשנושים',img:'edamame.jpg'},
+ {id:'miso',name:'מרק מיסו',price:32,cat:'נשנושים',img:'miso.png'},
  {id:'pickles',name:'חמוצים יפניים',price:26,cat:'נשנושים',img:'pickles.jpg'},
  {id:'chicken-pop',name:'צ׳יקן פופקורן',price:57,cat:'נשנושים',img:'chicken-popcorn.jpg'},
  {id:'naams',name:'נאמס ויאטנמי',price:59,cat:'נשנושים',img:'naams.jpg'},
@@ -95,20 +96,20 @@ let MENU=[
  {id:'tlv',name:'קומבו TLV',price:197,cat:'קומבו',img:'sunset.jpg'},
  {id:'chirashi',name:'צ׳יראשי',price:47,cat:'סושי',img:'salmon-fillet.jpg'},
  {id:'tataki',name:'טטאקי',price:64,cat:'סושי',img:'salmon-tempura.jpg'},
- {id:'cola-glass',name:'קולה זכוכית',price:14,cat:'משקאות',img:'cola-glass.webp'},
- {id:'cola-zero-glass',name:'קולה זירו זכוכית',price:14,cat:'משקאות',img:'cola-zero-glass.webp'},
- {id:'cola-can',name:'קולה פחית',price:14,cat:'משקאות',img:'cola-can.webp'},
- {id:'cola-zero-can',name:'קולה זירו פחית',price:14,cat:'משקאות',img:'cola-zero-can.webp'},
- {id:'sprite',name:'ספרייט פחית',price:14,cat:'משקאות',img:'sprite-can.webp'},
- {id:'water',name:'מים מינרלים',price:12,cat:'משקאות',img:'water.webp'},
- {id:'soda',name:'סודה',price:12,cat:'משקאות',img:'soda.webp'},
- {id:'orange',name:'מיץ תפוזים',price:16,cat:'משקאות',img:'orange.webp'},
+ {id:'cola-glass',name:'קולה זכוכית',price:14,cat:'משקאות',img:'cola-glass.png'},
+ {id:'cola-zero-glass',name:'קולה זירו זכוכית',price:14,cat:'משקאות',img:'cola-zero-glass.png'},
+ {id:'cola-can',name:'קולה פחית',price:14,cat:'משקאות',img:'cola-can.png'},
+ {id:'cola-zero-can',name:'קולה זירו פחית',price:14,cat:'משקאות',img:'cola-zero-can.png'},
+ {id:'sprite',name:'ספרייט פחית',price:14,cat:'משקאות',img:'sprite-can.png'},
+ {id:'water',name:'מים מינרלים',price:12,cat:'משקאות',img:'water.png'},
+ {id:'soda',name:'סודה',price:12,cat:'משקאות',img:'soda.png'},
+ {id:'orange',name:'מיץ תפוזים',price:16,cat:'משקאות',img:'orange.png'},
   {id:'fanta',name:'פאנטה',price:14,cat:'משקאות',img:'fanta.png'},
  {id:'lemonade',name:'לימונדה',price:14,cat:'משקאות',img:'lemonade.png'},
  {id:'grape',name:'מיץ ענבים',price:14,cat:'משקאות',img:'grape.png'},
- {id:'sprite-zero',name:'ספרייט זירו פחית',price:14,cat:'משקאות',img:'sprite-can.webp'},
- {id:'root-beer',name:'בירת שורש',price:14,cat:'משקאות',img:'cola-can.webp'},
- {id:'apple-cider',name:'סיידר תפוחים צלול',price:16,cat:'משקאות',img:'orange.webp'},
+ {id:'sprite-zero',name:'ספרייט זירו פחית',price:14,cat:'משקאות',img:'sprite-zero.png'},
+ {id:'root-beer',name:'בירת שורש',price:14,cat:'משקאות',img:'cola-can.png'},
+ {id:'apple-cider',name:'סיידר תפוחים צלול',price:16,cat:'משקאות',img:'orange.png'},
  {id:'fuze-peach',name:'פיוז טי אפרסק',price:16,cat:'משקאות',img:'fuze-peach.png'},
  {id:'flavored-water',name:'מים בטעמים',price:14,cat:'משקאות',img:'flavored-water.png'},
  {id:'espresso',name:'אספרסו',price:12,cat:'משקאות',img:'espresso.png'},
@@ -137,7 +138,7 @@ let MENU=[
  {id:'manhattan',name:'מנהטן',price:88,cat:'סושי',img:'sunset.jpg'},
  {id:'hurricane',name:'הוריקן',price:82,cat:'סושי',img:'spicy-tuna.jpg'},
  {id:'duo',name:'דואו סלמון האמצ’י',price:78,cat:'סושי',img:'double-salmon.jpg'},
-{id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'perla.webp'},
+{id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'water.png'},
 ];
 let AREAS=[
  {id:'center',name:'תל אביב מרכז',fee:15,min:150},
@@ -193,5 +194,6 @@ window.setStatus=async(id,st)=>{ let o=orders.find(x=>x.id==id); if(!o) return; 
 function renderKitchen(){ let open=orders.filter(o=>['new','prep','ready'].includes(o.status)); document.getElementById('kitCount').innerText=open.length?`(${open.length})`:''; document.getElementById('kitchen').innerHTML=open.map(o=>{ let mins=Math.floor((Date.now()-o.createdAt)/60000); let cls=mins>45?'red':mins>25?'orange':''; let isAlert=o.notes && /גלוטן|בוטן|אלרג|חריף מאוד/.test(o.notes); return `<div class="kcard ${cls}"><div style="display:flex;justify-content:space-between"><b style="font-size:22px">#${o.number} - ${o.customer}</b><span>${mins} דק׳ • ${new Date(o.createdAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${isAlert?`<div style="background:#ffdddd;padding:8px;border-radius:8px;font-weight:800;margin:8px 0">⚠️ ${o.notes}</div>`:o.notes?`<div class="muted">הערות: ${o.notes}</div>`:''}${o.changes && o.changes.length?`<div style="background:#fff3cd;padding:8px;border-radius:8px;margin:8px 0"><b>עודכן ב-${o.changes[o.changes.length-1].time}:</b> ${o.changes[o.changes.length-1].text}</div>`:''}<div style="font-size:18px;line-height:1.8">${o.items.map(i=>{ let isNew=o.changes && o.changes.length && o.changes[o.changes.length-1].text.includes(i.name) && o.changes[o.changes.length-1].text.includes('הוסיף'); return `<div>${isNew?'<span class="chg-new">+ חדש! </span>':''}${i.qty}x ${i.name}</div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button onclick="setStatus('${o.id}','prep')">התחל הכנה</button><button onclick="setStatus('${o.id}','ready')">מוכנה</button><button onclick="setStatus('${o.id}','out')">יצאה לשליח</button><button onclick="editOrder('${o.id}')">ערוך</button></div></div>`; }).join('')||'אין הזמנות פתוחות 🎉'; }
 window.loadOrders=async()=>{ if(firebaseOn){ /* onSnapshot handles */ } else { try{ orders=JSON.parse(localStorage.getItem('bazel_orders')||'[]'); }catch(e){orders=[];} renderHist(); renderKitchen(); } };
 if(firebaseOn){ onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')), snap=>{ orders=snap.docs.map(d=>({id:d.id,...d.data()})); renderHist(); renderKitchen(); }); } else { loadOrders(); setInterval(loadOrders,15000); }
+window.renderMenu=renderMenu; window.renderHist=renderHist; window.renderCats=renderCats; window.renderAreas=renderAreas; window.renderCart=renderCart; window.renderKitchen=renderKitchen; window.renderSticker=renderSticker;
 renderCats(); renderMenu(); renderAreas(); renderCart(); renderHist();
 </script></body></html>
