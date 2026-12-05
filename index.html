@@ -9,7 +9,7 @@
 
 <!-- CASH -->
 <div id="cashView">
-<div class="sec"><h3 style="margin:0 0 8px">🔍 חיפוש / קטגוריה</h3><input id="search" placeholder="חפש מנה... קלאסי, פאד, סלמון..." oninput="renderMenu()"><div class="flex" id="cats"></div><div class="grid" id="menu"></div></div>
+<div class="sec"><h3 style="margin:0 0 8px">🔍 חיפוש / קטגוריה</h3><input id="search" placeholder="חפש מנה... קלאסי, פאד, סלמון..." oninput="renderMenu()"><button onclick="addToCart('general')" style="width:100%;padding:12px;margin:8px 0;background:#fff8e1;border:2px dashed #111;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer">➕ פריט כללי - קבע שם ומחיר</button><div class="flex" id="cats"></div><div class="grid" id="menu"></div></div>
 
 <div class="sec"><h3 style="margin:0 0 8px">📍 בחירת אזור משלוח / איסוף עצמי</h3><div class="areas" id="areas"></div><div id="minBar" style="margin-top:10px"></div></div>
 
@@ -109,8 +109,8 @@ let MENU=[
  {id:'lemonade',name:'לימונדה',price:14,cat:'משקאות',img:'lemonade.png'},
  {id:'grape',name:'מיץ ענבים',price:14,cat:'משקאות',img:'grape.png'},
  {id:'sprite-zero',name:'ספרייט זירו פחית',price:14,cat:'משקאות',img:'sprite-zero.png'},
- {id:'root-beer',name:'בירת שורש',price:14,cat:'משקאות',img:'cola-can.png'},
- {id:'apple-cider',name:'סיידר תפוחים צלול',price:16,cat:'משקאות',img:'orange.png'},
+ {id:'root-beer',name:'בירת שורש',price:14,cat:'משקאות',img:'root-beer.png'},
+ {id:'apple-cider',name:'סיידר תפוחים צלול',price:16,cat:'משקאות',img:'apple-cider.png'},
  {id:'fuze-peach',name:'פיוז טי אפרסק',price:16,cat:'משקאות',img:'fuze-peach.png'},
  {id:'flavored-water',name:'מים בטעמים',price:14,cat:'משקאות',img:'flavored-water.png'},
  {id:'espresso',name:'אספרסו',price:12,cat:'משקאות',img:'espresso.png'},
@@ -139,17 +139,16 @@ let MENU=[
  {id:'manhattan',name:'מנהטן',price:88,cat:'סושי',img:'sunset.jpg'},
  {id:'hurricane',name:'הוריקן',price:82,cat:'סושי',img:'spicy-tuna.jpg'},
  {id:'duo',name:'דואו סלמון האמצ’י',price:78,cat:'סושי',img:'double-salmon.jpg'},
-{id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'water.png'},
+{id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'perla.png'},
 
- {id:'sauce-soy',name:'רוטב סויה',price:5,cat:'רטבים',img:''},
- {id:'sauce-ginger',name:'גינגר כבוש',price:5,cat:'רטבים',img:''},
- {id:'sauce-wasabi',name:'וואסבי',price:5,cat:'רטבים',img:''},
- {id:'sauce-spicy-mayo',name:'ספייסי מיונז',price:8,cat:'רטבים',img:''},
- {id:'sauce-teriyaki',name:'רוטב טריאקי',price:8,cat:'רטבים',img:''},
- {id:'sauce-chili',name:'רוטב צ׳ילי מתוק',price:8,cat:'רטבים',img:''},
- {id:'sauce-ponzu',name:'רוטב פונזו',price:9,cat:'רטבים',img:''},
- {id:'sauce-jap-mayo',name:'מיונז יפני',price:8,cat:'רטבים',img:''},
- {id:'sauce-sesame',name:'רוטב שומשום',price:8,cat:'רטבים',img:''},
+ {id:'sauce-soy',name:'רוטב סויה',price:2,cat:'רטבים',img:''},
+ {id:'sauce-ginger',name:'גינגר כבוש',price:2,cat:'רטבים',img:''},
+ {id:'sauce-wasabi',name:'וואסבי',price:2,cat:'רטבים',img:''},
+ {id:'sauce-spicy-mayo',name:'ספייסי מיונז',price:2,cat:'רטבים',img:''},
+ {id:'sauce-teriyaki',name:'רוטב טריאקי',price:2,cat:'רטבים',img:''},
+ {id:'sauce-chili',name:'רוטב צ׳ילי מתוק',price:2,cat:'רטבים',img:''},
+ {id:'sauce-sesame',name:'רוטב שומשום',price:2,cat:'רטבים',img:''},
+ {id:'sauce-truffle',name:'איולי כמהין',price:7,cat:'רטבים',img:''},
 ];
 let AREAS=[
  {id:'center',name:'תל אביב מרכז',fee:15,min:150},
