@@ -51,7 +51,7 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,updateDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // >>> החלף את זה ב-config שלך מ-Firebase <<<
-const firebaseConfig = { apiKey:"PASTE_YOUR_CONFIG", authDomain:"PASTE", projectId:"PASTE", storageBucket:"PASTE", messagingSenderId:"PASTE", appId:"PASTE" };
+const firebaseConfig = { apiKey:"AIzaSyBahxWSCPaJ2om-Bhce6yQ3YgdciiRR578", authDomain:"sushi-bazel-77.firebaseapp.com", projectId:"sushi-bazel-77", storageBucket:"sushi-bazel-77.firebasestorage.app", messagingSenderId:"241497881117", appId:"1:241497881117:web:d6450df8cdda40eea564f4", measurementId:"G-97SPQWPHC7" };
 let db=null, firebaseOn=false;
 try{ if(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE")){ const app=initializeApp(firebaseConfig); db=getFirestore(app); firebaseOn=true; document.getElementById('firebaseBox').style.display='none'; } }catch(e){ console.log(e); }
 let MENU=[
