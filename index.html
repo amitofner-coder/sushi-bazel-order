@@ -1,281 +1,350 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>סושי בזל - בוגרשוב 33 | קופה + מטבח</title>
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>סושי בר בזל — הזמנות צוות | בוגרשוב 33</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#fdf8f0;color:#222}header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid #eee;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}.tabs{display:flex;gap:8px}.tabs button{padding:10px 18px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}.tabs button.active{background:#111;color:#fff}.wrap{max-width:1100px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}.card{background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden;cursor:pointer;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}.card img{width:100%;height:110px;object-fit:cover;display:block;background:#f3e8d8}.card .n{padding:8px 6px 2px;font-weight:800}.card .p{padding:0 0 8px;color:#0a7a2f;font-weight:800}.card.sel{outline:3px solid #111}.sec{background:#fff;border-radius:16px;padding:14px;margin:14px 0;border:1px solid #eee}.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:700px){.areas{grid-template-columns:repeat(2,1fr)}}.area{padding:12px;border:2px solid #eee;border-radius:12px;cursor:pointer;text-align:center;background:#fff}.area.sel{border-color:#111;background:#111;color:#fff}.area small{display:block;opacity:.8}input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:16px}button.primary{background:#111;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-size:18px;font-weight:800;cursor:pointer}.row{display:flex;gap:8px}.row>*{flex:1}.kcard{background:#fff;border:2px solid #eee;border-radius:16px;padding:14px;margin:10px 0}.kcard.orange{border-color:orange}.kcard.red{border-color:red}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px}.badge.new{background:#e8f7ee}.badge.prep{background:#fff3cd}.badge.ready{background:#d1ecf1}.sticker{border:2px dashed #111;padding:16px;background:#fff;border-radius:12px;white-space:pre-wrap}.paid{font-size:32px;font-weight:900;text-align:center;padding:10px;border-radius:10px;margin:10px 0}.paid.yes{background:#0a7a2f;color:#fff}.paid.no{background:#c00;color:#fff}.muted{color:#666;font-size:13px}.chg-new{color:#0a7a2f;font-weight:800}.chg-del{color:#c00;text-decoration:line-through}.flex{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:6px 10px;border:1px solid #ddd;border-radius:999px;cursor:pointer;background:#fff}.chip.on{background:#111;color:#fff}
-</style></head><body>
-<header><div><b>🍣 סושי בזל - בוגרשוב 33</b><div class="muted">קופה + מטבח משותף - Firebase</div></div><div class="tabs"><button id="tabCash" class="active" onclick="show('cash')">קופה</button><button id="tabKit" onclick="show('kit')">מטבח <span id="kitCount"></span></button></div></header>
-<div class="wrap">
-<div id="firebaseBox" class="sec" style="background:#fff8e1"><b>⚠️ חיבור Firebase לא הוגדר עדיין</b><p>האפליקציה תעבוד במצב מקומי עד שתדביק את ה-config שלך. הוראות מלאות בקובץ README.md</p><p class="muted">כדי לחבר: Firebase Console → Create project → Firestore Database → Web App → העתק את ה-config והדבק אותו בקובץ index.html במקום PASTE_YOUR_CONFIG</p></div>
-
-<!-- CASH -->
-<div id="cashView">
-<div class="sec"><h3 style="margin:0 0 8px">🔍 חיפוש / קטגוריה</h3><input id="search" placeholder="חפש מנה... קלאסי, פאד, סלמון..." oninput="renderMenu()"><button onclick="addToCart('general')" style="width:100%;padding:12px;margin:8px 0;background:#fff8e1;border:2px dashed #111;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer">➕ פריט כללי - קבע שם ומחיר</button><div class="flex" id="cats"></div><div class="grid" id="menu"></div></div>
-
-<div class="sec"><h3 style="margin:0 0 8px">📍 בחירת אזור משלוח / איסוף עצמי</h3><div class="areas" id="areas"></div><div id="minBar" style="margin-top:10px"></div></div>
-
-<div class="sec"><h3>🧾 סל</h3><div id="cart"></div><div id="totals" style="font-weight:800;margin:10px 0"></div>
-<div class="row"><input id="custName" placeholder="שם לקוח *"><input id="custPhone" placeholder="טלפון *"></div>
-<div style="background:#f8f9ff;border:1px solid #e0e4ff;border-radius:12px;padding:10px;margin:8px 0"><b style="font-size:14px">📍 כתובת משלוח - לוייז נשלח רק עיר + רחוב + מספר בית</b>
-<div class="row" style="margin-top:8px"><input id="custCity" oninput="updateAddrPreview()" placeholder="עיר" value="תל אביב"><input id="custStreet" oninput="updateAddrPreview()" placeholder="רחוב *"><input id="custHouse" oninput="updateAddrPreview()" placeholder="מס' בית *"></div>
-<div class="row"><input id="custApt" oninput="updateAddrPreview()" placeholder="דירה"><input id="custFloor" oninput="updateAddrPreview()" placeholder="קומה"><input id="custCode" oninput="updateAddrPreview()" placeholder="קוד כניסה / אינטרקום"></div>
-<input id="custAddrNotes" oninput="updateAddrPreview()" placeholder="הערות לכתובת - כניסה מחצר, בניין אחורי... (לא נכנס לוייז)">
-<input id="custAddr" placeholder="כתובת מלאה - יתמלא אוטומטית" style="display:none">
-<div id="addrPreview" class="muted" style="margin-top:6px"></div>
-<div id="wazePreview" style="margin-top:6px"></div></div>
-<div style="background:#f0fff4;border:1px solid #c8f0d0;border-radius:12px;padding:10px;margin:8px 0"><b style="font-size:14px">🛵 שליח</b>
-<div class="row" style="margin-top:8px"><select id="courierSelect" onchange="onCourierSelect()" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-size:16px"><option value="">-- בחר שליח מהרשימה --</option><option value="other">✏️ אחר / ידני - הכנס נייד</option></select><button onclick="toggleCourierManager()" style="background:#fff;border:1px solid #ddd">👥 נהל שליחים</button></div>
-<div class="row" style="margin-top:8px"><input id="courier" placeholder="שם שליח"><input id="courierPhone" placeholder="טלפון שליח (לווטסאפ)"></div>
-<div id="courierManager" style="display:none;margin-top:10px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px"><b>רשימת שליחים שמורה</b><div id="courierList" style="margin:8px 0"></div><div class="row"><input id="newCourierName" placeholder="שם שליח חדש"><input id="newCourierPhone" placeholder="נייד - 05X..."></div><button onclick="addCourier()" style="margin-top:8px;background:#111;color:#fff">➕ הוסף שליח לרשימה</button><div class="muted" style="margin-top:6px">הרשימה נשמרת במכשיר, בחר שליח והשם + הנייד יתמלאו אוטומטית.</div></div></div>
-<textarea id="notes" placeholder="הערות - בלי גלוטן / אלרגיה / חריף..."></textarea>
-<div class="flex"><span class="chip" onclick="quickNote('בלי גלוטן')">בלי גלוטן</span><span class="chip" onclick="quickNote('בלי בוטנים - אלרגיה')">בלי בוטנים - אלרגיה</span><span class="chip" onclick="quickNote('חריף מאוד')">חריף מאוד</span><span class="chip" onclick="quickNote('בלי כוסברה')">בלי כוסברה</span><span class="chip" onclick="quickNote('רול מטוגן +7')">רול מטוגן +7 ₪</span></div>
-<div class="row" style="margin-top:10px"><label><input type="checkbox" id="paid" checked> שולם</label><label>תשלום <select id="payMethod"><option>אשראי</option><option>מזומן</option><option>ביט</option><option>אשראי טלפוני</option></select></label></div>
-<button class="primary" onclick="saveOrder()">סיים הזמנה • שמור לקופה + מטבח</button>
-<div class="row" style="margin-top:10px"><button onclick="sendToCourier()" style="background:#25D366;color:#fff">🛵 שלח לשליח עכשיו - ווטסאפ + וייז</button><button onclick="openWazeForOrder()">🚗 פתח וייז</button></div>
-<div class="row" style="margin-top:10px"><button onclick="printCurrentCart('full')">🖨️ הדפס טיוטה - פורמט קודם</button><button onclick="printCurrentCart('sushi')">🍣 הדפס טיוטת בון סושי</button><button onclick="printCurrentCart('kitchen')">🍳 הדפס טיוטת בון מטבח</button><button onclick="printCurrentCart('kitchen-en')">🇬🇧 Print Draft Kitchen EN</button><button onclick="printCurrentCart('sticker-no-items')">🏷️ טיוטת מדבקה בלי פירוט</button></div>
-<div id="saveMsg" class="muted"></div>
-</div>
-
-<div class="sec" id="stickerSec" style="display:none"><h3>🏷️ מדבקה</h3><div id="sticker" class="sticker"></div><div class="row" style="margin-top:10px"><button onclick="wa('order')">ווצאפ הזמנה</button><button onclick="toggleStickerLang()">עברית / English</button></div>
-<div class="row" style="margin-top:10px"><button onclick="printOrder('full')" style="background:#111;color:#fff">🖨️ הדפס מדבקה - פורמט קודם</button><button onclick="printOrder('sushi')" style="background:#e8f7ee">🍣 הדפס בון סושי</button><button onclick="printOrder('kitchen')" style="background:#fff3cd">🍳 הדפס בון מטבח</button><button onclick="printOrder('kitchen-en')" style="background:#d1ecf1">🇬🇧 Print Kitchen EN</button><button onclick="printOrder('sticker-no-items')" style="background:#fff">🏷️ מדבקה בלי פירוט מוצרים</button><button onclick="sendToCourier()" style="background:#25D366;color:#fff;font-weight:800">🛵 שלח לשליח - ווטסאפ + וייז</button><button onclick="openWazeForOrder()">🚗 פתח וייז</button><button onclick="copyWazeLink()">🔗 העתק לינק וייז</button></div>
-<div class="row" style="margin-top:8px"><button onclick="toggleStickerNoItems()">👁️ הצג מדבקה בלי פירוט / עם פירוט</button></div>
-<div id="kitchenEnPreview" style="display:none;margin-top:12px;border:1px solid #ddd;border-radius:12px;padding:12px;background:#f9f9f9"></div></div>
-
-<div class="sec"><h3>📦 היסטוריה משותפת</h3><input id="histSearch" placeholder="חפש לפי שם / טלפון..." oninput="renderHist()"><div id="hist"></div></div>
-</div>
-
-<!-- KITCHEN -->
-<div id="kitView" style="display:none">
-<div class="sec"><b>👨‍🍳 תצוגת מטבח</b> <span class="muted">מתרענן אוטומטית כל 15 שניות + כפתור רענון</span> <button onclick="loadOrders()">רענון עכשיו</button><div id="kitchen"></div></div>
-</div>
-</div>
-
-<!-- OPTIONS MODAL - מטוגן / חלבון -->
-<div id="optModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center">
-  <div style="background:#fff;border-radius:16px;padding:20px;width:92%;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
-    <h3 id="optTitle" style="margin:0 0 6px;font-size:20px"></h3>
-    <div id="optBase" class="muted" style="margin-bottom:10px"></div>
-    <div id="optFriedWrap" style="margin:12px 0"></div>
-    <div id="optProteinWrap" style="margin:12px 0"></div>
-    <div id="optTunaNote" style="display:none;background:#fff3cd;padding:10px;border-radius:10px;margin:10px 0;font-size:14px">רול טונה לא מטוגן - טונה לא עוברת טיגון.</div>
-    <div id="optPrice" style="font-weight:800;font-size:18px;margin:14px 0"></div>
-    <div class="row"><button class="primary" onclick="confirmOptions()">הוסף לסל</button><button onclick="closeOptions()" style="padding:14px;border-radius:12px;border:1px solid #ddd;background:#fff;font-weight:800;cursor:pointer">ביטול</button></div>
-  </div>
-</div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,updateDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-// >>> החלף את זה ב-config שלך מ-Firebase <<<
-const firebaseConfig = { apiKey:"AIzaSyBahxWSCPaJ2om-Bhce6yQ3YgdciiRR578", authDomain:"sushi-bazel-77.firebaseapp.com", projectId:"sushi-bazel-77", storageBucket:"sushi-bazel-77.firebasestorage.app", messagingSenderId:"241497881117", appId:"1:241497881117:web:d6450df8cdda40eea564f4", measurementId:"G-97SPQWPHC7" };
-let db=null, firebaseOn=false;
-try{ if(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE")){ const app=initializeApp(firebaseConfig); db=getFirestore(app); firebaseOn=true; document.getElementById('firebaseBox').style.display='none'; } }catch(e){ console.log(e); }
-let stickerNoItems=false; let MENU=[
- {id:'general',name:'פריט כללי',price:0,cat:'כללי',img:''},
- {id:'classic-salmon',name:'קלאסי סלמון',price:64,cat:'סושי',img:'classic-salmon.jpg'},
- {id:'classic-tuna',name:'קלאסי טונה',price:74,cat:'סושי',img:'classic-tuna.jpg'},
- {id:'spicy-tuna',name:'ספייסי טונה',price:74,cat:'סושי',img:'spicy-tuna.jpg'},
- {id:'spicy-salmon',name:'ספייסי סלמון',price:74,cat:'סושי',img:'spicy-salmon.jpg'},
- {id:'philadelphia',name:'פילדלפיה',price:74,cat:'סושי',img:'philadelphia.jpg'},
- {id:'sunset',name:'סאנסט',price:84,cat:'סושי',img:'sunset.jpg'},
- {id:'rainbow',name:'ריינבאו',price:84,cat:'סושי',img:'rainbow.jpg'},
- {id:'dragon',name:'דראגון',price:84,cat:'סושי',img:'dragon.jpg'},
- {id:'avocado',name:'אבוקדו רול',price:52,cat:'סושי',img:'avocado-roll.jpg'},
- {id:'crunchy',name:'קרנצי',price:74,cat:'סושי',img:'crunchy.jpg'},
- {id:'double-salmon',name:'דאבל סלמון',price:84,cat:'סושי',img:'double-salmon.jpg'},
- {id:'salmon-tempura',name:'סלמון טמפורה',price:74,cat:'סושי',img:'salmon-tempura.jpg'},
- {id:'futomaki',name:'פוטומאקי',price:64,cat:'סושי',img:'futomaki.jpg'},
- {id:'russo',name:'רוסו רול',price:74,cat:'סושי',img:'russo.jpg'},
- {id:'special-salmon',name:'ספיישל סלמון',price:84,cat:'סושי',img:'special-salmon.jpg'},
- {id:'gyoza',name:'גיוזה',price:59,cat:'נשנושים',img:'gyoza.jpg'},
- {id:'rice-cake',name:'רייס קייק',price:69,cat:'נשנושים',img:'rice-cake.jpg'},
- {id:'edamame',name:'אדממה',price:29,cat:'נשנושים',img:'edamame.jpg'},
- {id:'miso',name:'מרק מיסו',price:33,cat:'נשנושים',img:'miso.png'},
- {id:'pickles',name:'חמוצים יפניים',price:26,cat:'נשנושים',img:'pickles.jpg'},
- {id:'chicken-pop',name:'צ׳יקן פופקורן',price:57,cat:'נשנושים',img:'chicken-popcorn.jpg'},
- {id:'naams',name:'נאמס ויאטנמי',price:59,cat:'נשנושים',img:'naams.jpg'},
- {id:'pad-thai',name:'פאד תאי',price:74,cat:'עיקריות',img:'pad-thai.jpg'},
- {id:'pad-see-ew',name:'פאד סי יו',price:74,cat:'עיקריות',img:'pad-see-ew.jpg'},
- {id:'yakisoba',name:'יאקיסובה',price:74,cat:'עיקריות',img:'yakisoba.jpg'},
- {id:'pad-kapao',name:'פאד קפאו',price:82,cat:'עיקריות',img:'pad-kapao.jpg'},
- {id:'ramen',name:'ראמן',price:82,cat:'עיקריות',img:'ramen.jpg'},
- {id:'curry',name:'קארי',price:84,cat:'עיקריות',img:'curry.jpg'},
- {id:'salmon-fillet',name:'פילה סלמון',price:104,cat:'עיקריות',img:'salmon-fillet.jpg'},
- {id:'gado',name:'גאדו גאדו',price:64,cat:'עיקריות',img:'gado.jpg'},
- {id:'somtam',name:'סום טאם קולורבי',price:64,cat:'עיקריות',img:'som-tam.jpg'},
- {id:'viet-salad',name:'סלט ויאטנמי',price:64,cat:'עיקריות',img:'viet-salad.jpg'},
- {id:'sand-vegan',name:'סנדוויץ טבעוני',price:54,cat:'סנדוויץ',img:'sandwich-vegan.jpg'},
- {id:'sand-salmon',name:'סנדוויץ סלמון',price:64,cat:'סנדוויץ',img:'sandwich-salmon.jpg'},
- {id:'ban-dennis',name:'באן דניס',price:64,cat:'סנדוויץ',img:'ban-dennis.jpg'},
- {id:'combo-vegan',name:'קומבו טבעוני',price:74,cat:'קומבו',img:'avocado-roll.jpg'},
- {id:'bazel',name:'קומבו בזל',price:106,cat:'קומבו',img:'rainbow.jpg'},
- {id:'salmon-combo',name:'קומבו סלמון',price:138,cat:'קומבו',img:'double-salmon.jpg'},
- {id:'tlv',name:'קומבו TLV',price:197,cat:'קומבו',img:'sunset.jpg'},
- {id:'chirashi',name:'צ׳יראשי',price:47,cat:'סושי',img:'salmon-fillet.jpg'},
- {id:'tataki',name:'טטאקי',price:64,cat:'סושי',img:'salmon-tempura.jpg'},
- {id:'cola-glass',name:'קולה זכוכית',price:14,cat:'משקאות',img:'cola-glass.png'},
- {id:'cola-zero-glass',name:'קולה זירו זכוכית',price:14,cat:'משקאות',img:'cola-zero-glass.png'},
- {id:'cola-can',name:'קולה פחית',price:14,cat:'משקאות',img:'cola-can.png'},
- {id:'cola-zero-can',name:'קולה זירו פחית',price:14,cat:'משקאות',img:'cola-zero-can.png'},
- {id:'sprite',name:'ספרייט פחית',price:14,cat:'משקאות',img:'sprite-can.png'},
- {id:'water',name:'מים מינרלים',price:12,cat:'משקאות',img:'water.png'},
- {id:'soda',name:'סודה',price:12,cat:'משקאות',img:'soda.png'},
- {id:'orange',name:'מיץ תפוזים',price:16,cat:'משקאות',img:'orange.png'},
-  {id:'fanta',name:'פאנטה',price:14,cat:'משקאות',img:'fanta.png'},
- {id:'lemonade',name:'לימונדה',price:14,cat:'משקאות',img:'lemonade.png'},
- {id:'grape',name:'מיץ ענבים',price:14,cat:'משקאות',img:'grape.png'},
- {id:'sprite-zero',name:'ספרייט זירו פחית',price:14,cat:'משקאות',img:'sprite-zero.png'},
- {id:'root-beer',name:'בירת שורש',price:14,cat:'משקאות',img:'root-beer.png'},
- {id:'apple-cider',name:'סיידר תפוחים צלול',price:16,cat:'משקאות',img:'apple-cider.png'},
- {id:'fuze-peach',name:'פיוז טי אפרסק',price:16,cat:'משקאות',img:'fuze-peach.png'},
- {id:'flavored-water',name:'מים בטעמים',price:14,cat:'משקאות',img:'flavored-water.png'},
- {id:'espresso',name:'אספרסו',price:12,cat:'משקאות',img:'espresso.png'},
- {id:'jasmine-tea',name:'תה יסמין',price:14,cat:'משקאות',img:'jasmine-tea.png'},
- {id:'mint-tea',name:'תה נענע',price:12,cat:'משקאות',img:'mint-tea.png'},
- {id:'tea-pot',name:'קנקן חליטה',price:22,cat:'משקאות',img:'tea-pot.png'},
- {id:'hot-cider',name:'סיידר חם',price:20,cat:'משקאות',img:'hot-cider.png'},
- {id:'agedashi',name:'אגדאשי טופו',price:42,cat:'נשנושים',img:'gyoza.jpg'},
- {id:'tamari',name:'טמארי',price:68,cat:'נשנושים',img:'edamame.jpg'},
- {id:'hand-roll',name:'הנד רול',price:70,cat:'נשנושים',img:'futomaki.jpg'},
- {id:'bun-katsu',name:'באן קאטסו עוף',price:64,cat:'סנדוויץ',img:'ban-dennis.jpg'},
- {id:'bun-asado',name:'באן אסאדו מפורק',price:68,cat:'סנדוויץ',img:'ban-dennis.jpg'},
- {id:'sashimi-tokyo',name:'סשימי טוקיו',price:72,cat:'סושי',img:'rainbow.jpg'},
- {id:'nigiri-salmon',name:'ניגירי סלמון 2 יח’',price:42,cat:'סושי',img:'classic-salmon.jpg'},
- {id:'nigiri-tuna',name:'ניגירי טונה 2 יח’',price:46,cat:'סושי',img:'classic-tuna.jpg'},
- {id:'nigiri-hamachi',name:'ניגירי האמצ’י 2 יח’',price:48,cat:'סושי',img:'spicy-salmon.jpg'},
- {id:'sashimi-salmon',name:'סשימי סלמון',price:57,cat:'סושי',img:'classic-salmon.jpg'},
- {id:'sashimi-tuna',name:'סשימי טונה',price:64,cat:'סושי',img:'classic-tuna.jpg'},
- {id:'sashimi-hamachi',name:'סשימי האמצ’י',price:68,cat:'סושי',img:'spicy-salmon.jpg'},
- {id:'kung-pao',name:'קונג פאו עוף',price:76,cat:'עיקריות',img:'curry.jpg'},
- {id:'sweet-potato',name:'בטטה רול',price:52,cat:'סושי',img:'avocado-roll.jpg'},
- {id:'crunch-veggie',name:'קרנצ’ ווג’י',price:52,cat:'סושי',img:'avocado-roll.jpg'},
- {id:'tiger',name:'טייגר',price:68,cat:'סושי',img:'dragon.jpg'},
- {id:'hamachi-roll',name:'האמצ’י רול',price:74,cat:'סושי',img:'rainbow.jpg'},
- {id:'double-tuna',name:'דאבל טונה',price:86,cat:'סושי',img:'classic-tuna.jpg'},
- {id:'manhattan',name:'מנהטן',price:88,cat:'סושי',img:'sunset.jpg'},
- {id:'hurricane',name:'הוריקן',price:82,cat:'סושי',img:'spicy-tuna.jpg'},
- {id:'duo',name:'דואו סלמון האמצ’י',price:78,cat:'סושי',img:'double-salmon.jpg'},
-{id:'perla',name:'פרלה 750',price:32,cat:'משקאות',img:'perla.png'},
-
- {id:'sauce-soy',name:'רוטב סויה',price:2,cat:'רטבים',img:''},
- {id:'sauce-ginger',name:'גינגר כבוש',price:2,cat:'רטבים',img:''},
- {id:'sauce-wasabi',name:'וואסבי',price:2,cat:'רטבים',img:''},
- {id:'sauce-spicy-mayo',name:'ספייסי מיונז',price:2,cat:'רטבים',img:''},
- {id:'sauce-teriyaki',name:'רוטב טריאקי',price:2,cat:'רטבים',img:''},
- {id:'sauce-chili',name:'רוטב צ׳ילי מתוק',price:2,cat:'רטבים',img:''},
- {id:'sauce-sesame',name:'רוטב שומשום',price:2,cat:'רטבים',img:''},
- {id:'sauce-truffle',name:'איולי כמהין',price:7,cat:'רטבים',img:''},
-];
-let AREAS=[
- {id:'center',name:'תל אביב מרכז',fee:15,min:150},
- {id:'north',name:'תל אביב צפון',fee:20,min:200},
- {id:'south',name:'תל אביב דרום',fee:20,min:200},
- {id:'rg',name:'רמת גן',fee:20,min:250},
- {id:'givatayim',name:'גבעתיים',fee:20,min:250},
- {id:'pickup',name:'איסוף עצמי - בוגרשוב 33',fee:0,min:0},
-];
-
-// --- אפשרויות: מטוגן לסושי / חלבון לעיקריות ---
-const FRIED_ELIGIBLE = new Set(['classic-salmon','spicy-salmon','philadelphia','sunset','rainbow','dragon','avocado','crunchy','double-salmon','salmon-tempura','futomaki','russo','special-salmon','sweet-potato','crunch-veggie','tiger','hamachi-roll','manhattan','duo']);
-const TUNA_ROLLS = new Set(['classic-tuna','spicy-tuna','double-tuna','hurricane']);
-const PROTEIN_ELIGIBLE = new Set(['pad-thai','pad-see-ew','yakisoba','pad-kapao','ramen','curry','kung-pao']);
-const NOODLE_BEEF_EXTRA = new Set(['pad-thai','pad-see-ew','yakisoba']);
-function isFriedEligible(id){ return FRIED_ELIGIBLE.has(id); }
-function isProteinEligible(id){ return PROTEIN_ELIGIBLE.has(id); }
-function hasOptions(id){ return isFriedEligible(id) || isProteinEligible(id); }
-function variantKey(id, fried, protein){ let k=id; if(fried) k+='__fried'; if(protein) k+='__'+protein; return k; }
-function variantPrice(m, fried, protein){ let p=m.price; if(fried) p+=7; if(protein==='beef' && NOODLE_BEEF_EXTRA.has(m.id)) p+=10; return p; }
-function variantName(m, fried, protein){ let n=m.name; let parts=[]; if(fried) parts.push('מטוגן'); if(protein){ if(protein==='chicken') parts.push('עוף'); else if(protein==='beef') parts.push('בקר'); else if(protein==='tofu') parts.push('טופו'); } if(parts.length) n+=' ('+parts.join(' + ')+')'; return n; }
-let optCurrentId=null;
-let cart={}, area='center', catFilter='הכל', editingId=null, orders=[], stickerLang='he', lastOrder=null;
-window.show=(v)=>{ document.getElementById('cashView').style.display=v=='cash'?'block':'none'; document.getElementById('kitView').style.display=v=='kit'?'block':'none'; document.getElementById('tabCash').className=v=='cash'?'active':''; document.getElementById('tabKit').className=v=='kit'?'active':''; if(v=='kit') renderKitchen(); };
-window.quickNote=(t)=>{ let n=document.getElementById('notes'); n.value=n.value? n.value+' | '+t : t; };
-function renderCats(){ let cats=['הכל',...new Set(MENU.map(m=>m.cat))]; document.getElementById('cats').innerHTML=cats.map(c=>`<span class="chip ${c==catFilter?'on':''}" onclick="setCat('${c}')">${c}</span>`).join(''); }
-window.setCat=(c)=>{catFilter=c; renderCats(); renderMenu();};
-function renderMenu(){ let q=(document.getElementById('search').value||'').trim(); let list=MENU.filter(m=>(catFilter=='הכל'||m.cat==catFilter)&&(!q||m.name.includes(q))); document.getElementById('menu').innerHTML=list.map(m=>{ let badges=''; if(isFriedEligible(m.id)) badges+='<div style="font-size:12px;background:#fff3cd;padding:3px 8px;border-radius:999px;display:inline-block;margin:2px">🍳 אפשר מטוגן +7 ₪</div>'; if(isProteinEligible(m.id)) badges+='<div style="font-size:12px;background:#e8f7ee;padding:3px 8px;border-radius:999px;display:inline-block;margin:2px">🥩 בחר חלבון: עוף / בקר / טופו</div>'; if(TUNA_ROLLS.has(m.id)) badges+='<div style="font-size:12px;background:#f1f1f1;padding:3px 8px;border-radius:999px;display:inline-block;margin:2px">טונה - בלי טיגון</div>'; return `<div class="card" onclick="addToCart('${m.id}')">${m.img?`<img src="${m.img}" onerror="this.style.display='none'">`:`<div style="height:110px;background:#f3e8d8;display:flex;align-items:center;justify-content:center;font-size:40px">🍣</div>`}<div class="n">${m.name}</div><div style="padding:0 6px 4px">${badges}</div><div class="p">${m.price} ₪${isProteinEligible(m.id)&&NOODLE_BEEF_EXTRA.has(m.id)?' <span style="font-size:12px;color:#666;font-weight:400">(בקר +10 ₪)</span>':''}</div></div>`; }).join(''); }
-window.openOptions=(id)=>{ let m=MENU.find(x=>x.id==id); if(!m) return; optCurrentId=id; document.getElementById('optTitle').innerText=m.name; document.getElementById('optBase').innerText='מחיר בסיס: '+m.price+' ₪'; let fw=document.getElementById('optFriedWrap'); if(isFriedEligible(id)){ fw.innerHTML='<label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="optFried" onchange="updateOptPrice()" style="width:20px;height:20px"> <b>מטוגן</b> <span>+7 ₪</span></label>'; } else { fw.innerHTML=''; } let pw=document.getElementById('optProteinWrap'); if(isProteinEligible(id)){ let def = id==='pad-kapao' ? 'beef' : 'chicken'; pw.innerHTML='<div style="font-weight:800;margin-bottom:6px">בחר חלבון:</div><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="optProtein" value="chicken" '+(def==='chicken'?'checked':'')+' onchange="updateOptPrice()" style="width:18px;height:18px"> עוף</label><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="optProtein" value="beef" '+(def==='beef'?'checked':'')+' onchange="updateOptPrice()" style="width:18px;height:18px"> בקר'+(NOODLE_BEEF_EXTRA.has(id)?' <span style="color:#666">(+10 ₪)</span>':'')+'</label><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="optProtein" value="tofu" onchange="updateOptPrice()" style="width:18px;height:18px"> טופו</label>'; } else { pw.innerHTML=''; } document.getElementById('optTunaNote').style.display = TUNA_ROLLS.has(id) ? 'block' : 'none'; updateOptPrice(); let modal=document.getElementById('optModal'); modal.style.display='flex'; };
-window.closeOptions=()=>{ optCurrentId=null; document.getElementById('optModal').style.display='none'; };
-window.updateOptPrice=()=>{ if(!optCurrentId) return; let m=MENU.find(x=>x.id==optCurrentId); let fried=document.getElementById('optFried') ? document.getElementById('optFried').checked : false; let pr=document.querySelector('input[name="optProtein"]:checked'); let protein=pr?pr.value:null; let p=variantPrice(m, fried, protein); let nm=variantName(m, fried, protein); document.getElementById('optPrice').innerText=nm+' - '+p+' ₪'; };
-window.confirmOptions=()=>{ if(!optCurrentId) return; let m=MENU.find(x=>x.id==optCurrentId); let fried=document.getElementById('optFried') ? document.getElementById('optFried').checked : false; let pr=document.querySelector('input[name="optProtein"]:checked'); let protein=pr?pr.value:null; let key=variantKey(m.id, fried, protein); let unit=variantPrice(m, fried, protein); let nm=variantName(m, fried, protein); if(!cart[key]) cart[key]={id:m.id, qty:0, fried:!!fried, protein:protein, unitPrice:unit, name:nm, key:key}; cart[key].qty+=1; cart[key].unitPrice=unit; cart[key].name=nm; closeOptions(); renderCart(); };
-
-window.addToCart=(id)=>{ if(id==='general'){ let nm=prompt('שם פריט כללי:'); if(!nm) return; let ps=prompt('מחיר (ש״ח):','0'); let pr=parseFloat(ps); if(isNaN(pr)) pr=0; let key='general_'+Date.now(); cart[key]={id:'general',qty:1,fried:false,protein:null,unitPrice:pr,name:nm,key:key}; renderCart(); return; } if(hasOptions(id)){ openOptions(id); return; } let m=MENU.find(x=>x.id==id); let key=variantKey(id,false,null); if(!cart[key]) cart[key]={id:id, qty:0, fried:false, protein:null, unitPrice:m.price, name:m.name, key:key}; cart[key].qty+=1; renderCart(); };
-window.changeQty=(key,d)=>{ if(!cart[key]) return; cart[key].qty+=d; if(cart[key].qty<=0) delete cart[key]; renderCart(); };
-function renderCart(){ let html=''; let sub=0; for(let key in cart){ let e=cart[key]; if(!e) continue; if(typeof e==='number'){ let m=MENU.find(x=>x.id==key); if(!m) continue; e={id:key, qty:e, fried:false, protein:null, unitPrice:m.price, name:m.name, key:key}; cart[key]=e; } let line=e.unitPrice*e.qty; sub+=line; html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><span>${e.name} x ${e.qty}</span><span><button onclick="changeQty('${key}',-1)">-</button> ${line} ₪ <button onclick="changeQty('${key}',1)">+</button></span></div>`; }
- document.getElementById('cart').innerHTML=html||'הסל ריק'; let a=AREAS.find(x=>x.id==area); let fee=a? a.fee:0; let total=sub+fee; let missing=a? Math.max(0,a.min-sub):0; document.getElementById('totals').innerHTML=`סכום מנות: ${sub} ₪ • משלוח: ${fee} ₪ • <b>סה״כ: ${total} ₪</b>`; document.getElementById('minBar').innerHTML= a && a.min>0 ? (missing>0? `<div style="background:#ffe9e9;padding:10px;border-radius:10px">חסר עוד ${missing} ₪ למינימום של ${a.name} (${a.min} ₪)</div>`:`<div style="background:#e8f7ee;padding:10px;border-radius:10px">✅ עברת את המינימום של ${a.name}</div>`) : `<div style="background:#e8f7ee;padding:10px;border-radius:10px">איסוף עצמי - בוגרשוב 33 תל אביב • ללא מינימום</div>`; }
-function renderAreas(){ document.getElementById('areas').innerHTML=AREAS.map(a=>`<div class="area ${a.id==area?'sel':''}" onclick="setArea('${a.id}')"><b>${a.name}</b><small>${a.fee} ₪ משלוח • מינימום ${a.min} ₪</small></div>`).join(''); }
-window.setArea=(id)=>{ area=id; let cityEl=document.getElementById('custCity'); if(cityEl){ if(id=='ramat-gan'||id=='ramatgan') cityEl.value='רמת גן'; else if(id=='givatayim') cityEl.value='גבעתיים'; else if(id=='pickup') cityEl.value=''; else cityEl.value='תל אביב'; } renderAreas(); renderCart(); updateAddrPreview(); };
-
-let couriers=[]; try{ couriers=JSON.parse(localStorage.getItem('bazel_couriers')||'[]'); }catch(e){ couriers=[]; }
-function saveCouriers(){ localStorage.setItem('bazel_couriers', JSON.stringify(couriers)); }
-function renderCourierSelect(){ let sel=document.getElementById('courierSelect'); if(!sel) return; let cur=sel.value; sel.innerHTML='<option value="">-- בחר שליח מהרשימה --</option>' + couriers.map((c,i)=>`<option value="${i}">${c.name} - ${c.phone}</option>`).join('') + '<option value="other">✏️ אחר / ידני - הכנס נייד</option>'; if(cur) sel.value=cur; renderCourierList(); }
-window.onCourierSelect=()=>{ let sel=document.getElementById('courierSelect'); if(!sel) return; let v=sel.value; if(v=='' ) return; if(v=='other'){ document.getElementById('courier').value=''; document.getElementById('courierPhone').value=''; document.getElementById('courier').focus(); return; } let c=couriers[parseInt(v)]; if(c){ document.getElementById('courier').value=c.name; document.getElementById('courierPhone').value=c.phone; } };
-window.toggleCourierManager=()=>{ let el=document.getElementById('courierManager'); if(!el) return; el.style.display = el.style.display=='none'?'block':'none'; renderCourierList(); };
-function renderCourierList(){ let el=document.getElementById('courierList'); if(!el) return; if(!couriers.length){ el.innerHTML='<div class="muted">אין שליחים שמורים עדיין - הוסף למטה.</div>'; return; } el.innerHTML=couriers.map((c,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px;background:#f9f9f9;border-radius:8px;margin-bottom:6px"><b style="flex:1">${c.name}</b><span>${c.phone}</span><button onclick="useCourier(${i})" style="background:#25D366;color:#fff">בחר</button><button onclick="deleteCourier(${i})" style="background:#fff;border:1px solid #ddd">🗑️</button></div>`).join(''); }
-window.useCourier=(i)=>{ let c=couriers[i]; if(!c) return; document.getElementById('courier').value=c.name; document.getElementById('courierPhone').value=c.phone; let sel=document.getElementById('courierSelect'); if(sel) sel.value=String(i); document.getElementById('courierManager').style.display='none'; };
-window.deleteCourier=(i)=>{ if(!confirm('למחוק את '+couriers[i].name+' מהרשימה?')) return; couriers.splice(i,1); saveCouriers(); renderCourierSelect(); };
-window.addCourier=()=>{ let n=document.getElementById('newCourierName').value.trim(); let p=document.getElementById('newCourierPhone').value.trim(); if(!n||!p) return alert('חסר שם / נייד'); let exists=couriers.findIndex(c=>c.phone.replace(/\D/g,'')==p.replace(/\D/g,'')); if(exists>=0){ if(!confirm('מספר זה כבר קיים - לעדכן את השם?')) return; couriers[exists].name=n; } else couriers.push({name:n, phone:p}); saveCouriers(); document.getElementById('newCourierName').value=''; document.getElementById('newCourierPhone').value=''; renderCourierSelect(); alert('✅ '+n+' נשמר ברשימת השליחים'); };
-function getAddrParts(){ let g=(id)=>{ let el=document.getElementById(id); return el?el.value.trim():''; }; return {city:g('custCity'), street:g('custStreet'), house:g('custHouse'), apt:g('custApt'), floor:g('custFloor'), code:g('custCode'), addrNotes:g('custAddrNotes')}; }
-function buildFullAddress(p){ let parts=[]; if(p.street) parts.push(p.street + (p.house?' '+p.house:'')); if(p.city) parts.push(p.city); let base=parts.join(', '); let extra=[]; if(p.apt) extra.push('דירה '+p.apt); if(p.floor) extra.push('קומה '+p.floor); if(p.code) extra.push('קוד '+p.code); if(p.addrNotes) extra.push(p.addrNotes); return base + (extra.length?' - '+extra.join(', '):''); }
-function buildWazeQuery(p, fullFallback){ if(p.street && p.house) return p.street+' '+p.house+', '+ (p.city||'תל אביב'); if(p.street) return p.street+', '+(p.city||'תל אביב'); if(fullFallback) return fullFallback; return p.city||''; }
-function updateAddrPreview(){ let p=getAddrParts(); let full=buildFullAddress(p); let wq=buildWazeQuery(p, full); let pv=document.getElementById('addrPreview'); if(pv) pv.innerText= full ? 'כתובת מלאה: '+full : ''; let wv=document.getElementById('wazePreview'); if(wv){ if(wq) wv.innerHTML='<a href="https://waze.com/ul?q='+encodeURIComponent(wq)+'" target="_blank" style="font-weight:800">🚗 פתח בוייז: '+wq+'</a> &nbsp;|&nbsp; <a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(wq)+'" target="_blank">גוגל מפות</a>'; else wv.innerHTML=''; } let hidden=document.getElementById('custAddr'); if(hidden) hidden.value=full; }
-function normalizePhoneIL(ph){ let d=(ph||'').replace(/\D/g,''); if(d.startsWith('972')) return d; if(d.startsWith('0')) return '972'+d.slice(1); return d; }
-function buildCourierMessage(o){ let wq=o.wazeQuery||buildWazeQuery({city:o.city,street:o.street,house:o.house}, o.address); let waze='https://waze.com/ul?q='+encodeURIComponent(wq); let collect = o.paid ? 'שולם - לא לגבות' : 'לגבות מהלקוח: '+o.total+' ₪ ('+o.payMethod+')'; let extra=[]; if(o.apt) extra.push('דירה '+o.apt); if(o.floor) extra.push('קומה '+o.floor); if(o.code) extra.push('קוד '+o.code); if(o.addrNotes) extra.push(o.addrNotes); let lines=['🛵 משלוח חדש - סושי בזל','הזמנה #'+o.number,'---','לקוח: '+o.customer,'טלפון לקוח: '+o.customerPhone,'כתובת מלאה: '+o.address,'---','ניווט בוייז: '+waze,'---',collect,'---']; if(extra.length) lines.push('פרטי כתובת לשליח: '+extra.join(', ')); if(o.notes) lines.push('הערות: '+o.notes); lines.push('---'); lines.push('סהכ פריטים: '+o.items.reduce((s,i)=>s+i.qty,0)); return lines.join('\n'); }
-window.sendToCourier=(orderId)=>{ let o = orderId ? orders.find(x=>x.id==orderId) : lastOrder; if(!o && !orderId){ o=buildOrderObj(); if(!o.customer) return alert('חסר שם לקוח'); if(!o.items.length) return alert('הסל ריק'); o.number=o.number||'טיוטה'; } if(!o) return alert('אין הזמנה'); let msg=buildCourierMessage(o); let cp=(o.courierPhone|| (document.getElementById('courierPhone')?document.getElementById('courierPhone').value:'')); let ph=normalizePhoneIL(cp); if(ph) window.open('https://api.whatsapp.com/send?phone='+ph+'&text='+encodeURIComponent(msg),'_blank'); else { if(confirm('אין טלפון שליח - לשלוח לווטסאפ לבחירת איש קשר?')) window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(msg),'_blank'); } };
-window.openWazeForOrder=(orderId)=>{ let o = orderId ? orders.find(x=>x.id==orderId) : lastOrder; if(!o){ let p=getAddrParts(); let q=buildWazeQuery(p,''); if(!q) return alert('חסר רחוב ומספר בית'); window.open('https://waze.com/ul?q='+encodeURIComponent(q),'_blank'); return; } let q=o.wazeQuery||buildWazeQuery({city:o.city,street:o.street,house:o.house}, o.address); window.open('https://waze.com/ul?q='+encodeURIComponent(q),'_blank'); };
-window.copyWazeLink=(orderId)=>{ let o = orderId ? orders.find(x=>x.id==orderId) : lastOrder; let q = o ? (o.wazeQuery||buildWazeQuery({city:o.city,street:o.street,house:o.house}, o.address)) : buildWazeQuery(getAddrParts(),''); let url='https://waze.com/ul?q='+encodeURIComponent(q); if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>alert('קישור וייז הועתק')); else prompt('העתק קישור וייז:', url); };
-function buildOrderObj(){ let items=Object.keys(cart).map(key=>{let e=cart[key]; if(typeof e==='number'){ let m=MENU.find(x=>x.id==key); return {id:m.id,baseId:m.id,name:m.name,price:m.price,qty:e,key:key,fried:false,protein:null}; } return {id:e.id,baseId:e.id,name:e.name,price:e.unitPrice,qty:e.qty,key:e.key||key,fried:!!e.fried,protein:e.protein||null};}); let sub=items.reduce((s,i)=>s+i.price*i.qty,0); let a=AREAS.find(x=>x.id==area); let _ap=getAddrParts(); let _full=buildFullAddress(_ap); let _wazeQ=buildWazeQuery(_ap, _full); return {items,sub,fee:a.fee,total:sub+a.fee,area:a.name,areaId:a.id,customer:document.getElementById('custName').value,customerPhone:document.getElementById('custPhone').value,address:_full,city:_ap.city,street:_ap.street,house:_ap.house,apt:_ap.apt,floor:_ap.floor,code:_ap.code,addrNotes:_ap.addrNotes,wazeQuery:_wazeQ,wazeUrl:'https://waze.com/ul?q='+encodeURIComponent(_wazeQ),mapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(_wazeQ),courier:document.getElementById('courier').value,courierPhone:(document.getElementById('courierPhone')?document.getElementById('courierPhone').value:''),notes:document.getElementById('notes').value,paid:document.getElementById('paid').checked,payMethod:document.getElementById('payMethod').value,status:'new',createdAt:Date.now(),changes:[]}; }
-window.saveOrder=async()=>{ let o=buildOrderObj(); if(!o.items.length) return alert('הסל ריק'); if(!o.customer||!o.customerPhone) return alert('חסר שם / טלפון'); if(o.areaId!='pickup' && (!o.street||!o.house)){ if(!confirm('חסר רחוב / מספר בית - הוייז לא יעבוד מדויק. להמשיך בכל זאת?')) return; } let a=AREAS.find(x=>x.id==area); if(a.min>0 && o.sub<a.min) { if(!confirm(`מתחת למינימום של ${a.name} - חסר ${a.min-o.sub} ₪. להמשיך בכל זאת?`)) return; }
- if(editingId){ let old=orders.find(x=>x.id==editingId); let added=o.items.filter(i=>!old.items.find(j=>j.id==i.id)).map(i=>`הוסיף ${i.qty}x ${i.name}`); let removed=old.items.filter(i=>!o.items.find(j=>j.id==i.id)).map(i=>`הסיר ${i.qty}x ${i.name}`); let log=[...added,...removed].join(', ')||'עדכן פרטים'; let ch=[...(old.changes||[]), {time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}), text:log}]; o.changes=ch; o.status=old.status; o.createdAt=old.createdAt; o.updatedAt=Date.now(); if(firebaseOn){ await updateDoc(doc(db,'orders',editingId), o); } else { let idx=orders.findIndex(x=>x.id==editingId); orders[idx]={...o,id:editingId}; localStorage.setItem('bazel_orders',JSON.stringify(orders)); } lastOrder={...o,id:editingId,number:old.number}; editingId=null; document.getElementById('saveMsg').innerText='✅ הזמנה עודכנה - המטבח רואה את השינוי'; }
- else { o.number=(orders.length? Math.max(...orders.map(x=>x.number||0)):100)+1; if(firebaseOn){ let ref=await addDoc(collection(db,'orders'), o); lastOrder={...o,id:ref.id}; } else { o.id='local_'+Date.now(); orders.push(o); localStorage.setItem('bazel_orders',JSON.stringify(orders)); lastOrder=o; } document.getElementById('saveMsg').innerText='✅ הזמנה נשמרה - קופה + מטבח מעודכנים'; }
- cart={}; renderCart(); renderSticker(); renderHist(); renderKitchen(); };
-
-// --- PRINT: previous format + split sushi / kitchen + English kitchen ---
-const EN_NAMES = {
-'קלאסי סלמון':'Classic Salmon','קלאסי טונה':'Classic Tuna','ספייסי טונה':'Spicy Tuna','ספייסי סלמון':'Spicy Salmon','פילדלפיה':'Philadelphia','סאנסט':'Sunset','ריינבאו':'Rainbow','דראגון':'Dragon','אבוקדו רול':'Avocado Roll','קרנצי':'Crunchy','דאבל סלמון':'Double Salmon','סלמון טמפורה':'Salmon Tempura','פוטומאקי':'Futomaki','רוסו רול':'Russo Roll','ספיישל סלמון':'Special Salmon','גיוזה':'Gyoza','רייס קייק':'Rice Cake','אדממה':'Edamame','חמוצים יפניים':'Japanese Pickles','צ׳יקן פופקורן':'Chicken Popcorn','נאמס ויאטנמי':'Vietnamese Nems','פאד תאי טופו':'Pad Thai','פאד תאי':'Pad Thai','פאד סי יו':'Pad See Ew','יאקיסובה':'Yakisoba','פאד קפאו':'Pad Kapao','ראמן':'Ramen','קארי':'Curry','פילה סלמון':'Salmon Fillet','גאדו גאדו':'Gado Gado','סום טאם קולורבי':'Som Tam Kohlrabi','סלט ויאטנמי':'Vietnamese Salad','סנדוויץ טבעוני':'Vegan Sandwich','סנדוויץ סלמון':'Salmon Sandwich','באן דניס':'Ban Dennis','קומבו טבעוני':'Vegan Combo','קומבו בזל':'Bazel Combo','קומבו סלמון':'Salmon Combo','קומבו TLV':'TLV Combo','צ׳יראשי':'Chirashi','טטאקי':'Tataki','מרק מיסו':'Miso Soup','קולה זכוכית':'Cola Glass','קולה זירו זכוכית':'Cola Zero Glass','קולה פחית':'Cola Can','קולה זירו פחית':'Cola Zero Can','ספרייט פחית':'Sprite Can','מים מינרלים':'Mineral Water','סודה':'Soda','מיץ תפוזים':'Orange Juice','פאנטה':'Fanta','לימונדה':'Lemonade','מיץ ענבים':'Grape Juice','ספרייט זירו פחית':'Sprite Zero Can','בירת שורש':'Root Beer','סיידר תפוחים צלול':'Apple Cider','פיוז טי אפרסק':'Fuze Peach Tea','מים בטעמים':'Flavored Water','אספרסו':'Espresso','תה יסמין':'Jasmine Tea','תה נענע':'Mint Tea','קנקן חליטה':'Tea Pot','סיידר חם':'Hot Cider','פרלה 750':'Perla 750','רוטב סויה':'Soy Sauce','גינגר כבוש':'Pickled Ginger','וואסבי':'Wasabi','ספייסי מיונז':'Spicy Mayo','רוטב טריאקי':'Teriyaki Sauce','רוטב צ׳ילי מתוק':'Sweet Chili Sauce','רוטב שומשום':'Sesame Sauce','איולי כמהין':'Truffle Aioli','פריט כללי':'General Item',
-'אגדאשי טופו':'Agedashi Tofu','טמארי':'Tamari','הנד רול':'Hand Roll','באן קאטסו עוף':'Chicken Katsu Bao','באן אסאדו מפורק':'Pulled Asado Bao','סשימי טוקיו':'Tokyo Sashimi','ניגירי סלמון 2 יח’':'Salmon Nigiri (2 pcs)','ניגירי טונה 2 יח’':'Tuna Nigiri (2 pcs)','ניגירי האמצ’י 2 יח’':'Hamachi Nigiri (2 pcs)','סשימי סלמון':'Salmon Sashimi','סשימי טונה':'Tuna Sashimi','סשימי האמצ’י':'Hamachi Sashimi','קונג פאו עוף':'Kung Pao Chicken','בטטה רול':'Sweet Potato Roll','קרנצ’ ווג’י':'Crunchy Wagyu','טייגר':'Tiger Roll','האמצ’י רול':'Hamachi Roll','דאבל טונה':'Double Tuna','מנהטן':'Manhattan Roll','הוריקן':'Hurricane Roll','דואו סלמון האמצ’י':'Duo Salmon Hamachi'
-};
-function enName(he){ let m=(he||'').match(/^(.+?)\s*\((.+)\)\s*$/); let base=m?m[1].trim():(he||'').trim(); let variant=m?m[2].trim():''; let baseEn=EN_NAMES[base]||base; if(!variant) return baseEn; let parts=variant.split(/\+|,/).map(s=>s.trim()).filter(Boolean); let mp={'מטוגן':'FRIED','בקר':'BEEF','עוף':'CHICKEN','טופו':'TOFU','חריף':'SPICY'}; let variantEn=parts.map(p=>mp[p]||p).join(' + '); return baseEn+' ('+variantEn+')'; }
-function baseName(he){ return (he||'').replace(/\s*\(.+\)\s*$/,'').trim(); }
-function itemCat(item){ let m=MENU.find(x=>x.id==item.id); if(m) return m.cat; if(item.id && item.id.startsWith('general')) return 'כללי'; if(item.id && item.id.startsWith('sauce')) return 'רטבים'; return 'אחר'; }
-function isSushiItem(item){ let c=itemCat(item); return c=='סושי' || c=='קומבו'; }
-function splitOrder(o){ let sushi=o.items.filter(isSushiItem); let kitchen=o.items.filter(i=>!isSushiItem(i)); return {sushi, kitchen}; }
-function itemLinePrint(i, lang){ let baseHeb=baseName(i.name); let baseEn=EN_NAMES[baseHeb]||baseHeb; let extra=''; if(i.fried) extra+=' (מטוגן / FRIED)'; if(i.protein) extra+=' ('+(i.protein=='beef'?'בקר / BEEF':i.protein=='chicken'?'עוף / CHICKEN':'טופו / TOFU')+')'; else { let m=(i.name||'').match(/\((.+)\)/); if(m){ let vh=m[1].trim(); let ve=enName(i.name).match(/\((.+)\)/); ve=ve?ve[1]:vh; if(vh) extra=' ('+vh+' / '+ve+')'; } } if(lang=='en') return `${i.qty}x ${enName(i.name)}`; if(lang=='both') return `${i.qty}x ${baseHeb} / ${baseEn}${extra}`; return `${i.qty}x ${i.name}`; }
-function buildPrintHTML(o, type){
-  let title='', subtitle='', items=[], showPrices=false, lang='he';
-  if(type=='full'){ title='סושי בזל - בוגרשוב 33 תל אביב'; subtitle=`הזמנה #${o.number}`; items=o.items; showPrices=true; }
-  else if(type=='sticker-no-items'){ title='סושי בזל - בוגרשוב 33 תל אביב'; subtitle=`הזמנה #${o.number} - מדבקה בלי פירוט`; items=[]; showPrices=true; }
-  else if(type=='sushi'){ title='🍣 בון סושי - SUSHI BON'; subtitle=`הזמנה #${o.number} - לסושי מן / Sushi Chef`; items=splitOrder(o).sushi; lang='both'; }
-  else if(type=='kitchen'){ title='🍳 בון מטבח - KITCHEN BON'; subtitle=`הזמנה #${o.number} - למטבח / Kitchen`; items=splitOrder(o).kitchen; lang='both'; }
-  else if(type=='kitchen-en'){ title='🍳 KITCHEN ORDER - ENGLISH'; subtitle=`Order #${o.number} - Kitchen`; items=splitOrder(o).kitchen; lang='en'; }
-  else if(type=='sushi-en'){ title='🍣 SUSHI BON - ENGLISH'; subtitle=`Order #${o.number} - Sushi Chef`; items=splitOrder(o).sushi; lang='en'; }
-  if(!items.length && type!='full' && type!='sticker-no-items') return `<html><body style="font-family:Arial;text-align:center;padding:40px"><h2>${lang=='en'?'No items for this bon':'אין פריטים לבון הזה'}</h2><p>${subtitle}</p></body></html>`;
-  let itemsHTML = items.map(i=>`<div style="font-size:20px;padding:8px 0;border-bottom:1px dashed #ccc;display:flex;justify-content:space-between"><span>${itemLinePrint(i,lang)}</span>${showPrices?`<span>${i.price*i.qty} ₪</span>`:''}</div>`).join('');
-  let head = lang=='en' ? `<div style="text-align:center"><h1 style="margin:0">SUSHI BAZEL - Bograshov 33 Tel Aviv</h1><h2 style="margin:6px 0">${title}</h2><div>${subtitle}</div><div>Customer: ${o.customer} | ${o.customerPhone}</div><div>Address: ${o.address||'Pickup'} | Area: ${o.area} | Courier: ${o.courier||'-'}</div><div>Time: ${new Date(o.createdAt||Date.now()).toLocaleString('en-GB')}</div></div>` : `<div style="text-align:center"><h1 style="margin:0">סושי בזל - בוגרשוב 33 תל אביב</h1><h2 style="margin:6px 0">${title}</h2><div>${subtitle}</div><div>לקוח: ${o.customer} | ${o.customerPhone}</div><div>כתובת: ${o.address||'איסוף עצמי'} | אזור: ${o.area} | שליח: ${o.courier||'-'}</div><div>שעה: ${new Date(o.createdAt||Date.now()).toLocaleString('he-IL')}</div></div>`;
-  let noItemsLine = (type=='sticker-no-items') ? `<div style="text-align:center;font-size:20px;font-weight:800;padding:14px;border:2px dashed #111;border-radius:10px;margin:10px 0">ללא פירוט מוצרים<br><span style="font-size:16px;font-weight:400">סהכ ${o.items.reduce((s,i)=>s+i.qty,0)} פריטים</span></div>` : '';
-  let totals = showPrices ? `<div style="margin-top:12px;font-size:18px;font-weight:800">מנות: ${o.sub} ₪ | משלוח: ${o.fee} ₪ | סה״כ: ${o.total} ₪</div>` : '';
-  let notes = o.notes ? `<div style="margin-top:12px;background:#fff3cd;padding:10px;border-radius:8px;font-size:18px;font-weight:800">${lang=='en'?'Notes: ':lang=='both'?'הערות / Notes: ':'הערות: '}${o.notes}</div>` : '';
-  let paid = `<div style="margin-top:14px;text-align:center;font-size:28px;font-weight:900;padding:10px;border:3px solid #111;border-radius:10px">${o.paid?'שולם ✓ PAID':'לא שולם - לתשלום / NOT PAID - TO PAY '+(o.total||'')+' ₪'}</div>`;
-  return `<html><head><meta charset="utf-8"><title>${title} #${o.number}</title><style>body{font-family:Arial,sans-serif;direction:${lang=='en'?'ltr':'rtl'};padding:20px;max-width:520px;margin:0 auto} @media print{body{padding:0}}</style></head><body>${head}<hr>${noItemsLine}${itemsHTML}${totals}${notes}${(type=='full'||type=='sticker-no-items')?paid:''}<div style="margin-top:16px;text-align:center;font-size:13px;color:#666">--- חתוך כאן ---</div></body></html>`;
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f6f3ee;color:#1a1a1a}
+a{color:#0b6b4a}button{font-family:inherit;cursor:pointer}
+.header{background:#111;color:#fff;padding:14px 14px 10px;position:sticky;top:0;z-index:20}
+.header h1{margin:0;font-size:22px;line-height:1.1}.header p{margin:4px 0 0;color:#ddd;font-size:13px}
+.header .phone{font-weight:800;color:#ffd166}.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1;border:0;border-radius:999px;padding:10px 6px;font-weight:800;background:#2a2a2a;color:#fff}
+.tabs button.active{background:#ffd166;color:#111}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 110px}
+.card{background:#fff;border:1px solid #e8e0d3;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:10px 0 6px;font-size:15px}
+label{font-size:13px;font-weight:700;display:block;margin:8px 0 4px}
+input,select,textarea{width:100%;padding:11px 10px;border:1.5px solid #ddd;border-radius:10px;font-size:15px;background:#fff}
+textarea{min-height:56px;resize:vertical}.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips button{white-space:nowrap;border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:8px 12px;font-weight:700}
+.chips button.active{background:#111;color:#fff;border-color:#111}
+.searchrow{display:flex;gap:8px}.searchrow input{flex:1}
+.menu{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.menu{grid-template-columns:1fr 1fr}}
+.item{border:1.5px solid #eee;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.item.out{opacity:.55}.tile{height:92px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:900;font-size:19px;line-height:1.2;color:#111;position:relative}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile span{position:relative;background:rgba(255,255,255,.88);padding:6px 10px;border-radius:999px}
+.tile small{display:block;font-size:11px;font-weight:700;color:#555}
+.cat-sharing{background:#ffe9c9}.cat-soups{background:#fff0b8}.cat-veg{background:#d9f2d9}.cat-fish{background:#d6ecff}.cat-nigiri{background:#e6d9ff}.cat-buns{background:#ffd6e8}.cat-mains{background:#ffdfc2}.cat-combos{background:#ffe3b3}.cat-sauces{background:#e8e8e8}.cat-drinks{background:#d9f3ff}
+.item-body{padding:10px}.item-body h4{margin:0;font-size:16px}.item-body .en{font-size:12px;color:#666;margin:2px 0}.item-body .desc{font-size:13px;color:#444;line-height:1.4;min-height:34px}.item-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.price{font-weight:900;font-size:17px}
+.addbtn{background:#111;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:900}
+.outbtn{background:#fff;border:1px solid #ccc;border-radius:999px;padding:6px 10px;font-size:12px}
+.badge{font-size:11px;font-weight:900;background:#d32f2f;color:#fff;padding:3px 8px;border-radius:999px}
+.zone{border:1.5px solid #ddd;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.zone.selected{border-color:#111;background:#fff8dd}.zone input{width:auto}.zone b{font-size:15px}.zone small{color:#555}
+.cartline{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed #eee;padding:8px 0}.cartline:last-child{border:0}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:30px;height:30px;border-radius:50%;border:1px solid #ccc;background:#fff;font-weight:900;font-size:18px}
+.noteinput{font-size:13px;padding:7px 8px;margin-top:6px}
+.totals{font-size:15px;line-height:1.9}.totals b{font-size:18px}
+.warn{background:#ffe3e3;border:1px solid #f5a3a3;color:#8b0000;padding:10px;border-radius:10px;font-weight:800;margin-top:8px}
+.ok{background:#e6f7e6;border:1px solid #8fd18f;padding:10px;border-radius:10px;font-weight:800;margin-top:8px}
+.paytoggle{display:flex;gap:8px}.paytoggle button{flex:1;padding:12px;border-radius:12px;border:2px solid #ddd;background:#fff;font-weight:900;font-size:15px}
+.paytoggle button.paid-on{background:#1a9e4b;color:#fff;border-color:#1a9e4b}.paytoggle button.unpaid-on{background:#d32f2f;color:#fff;border-color:#d32f2f}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:900;font-size:16px;margin-top:8px}
+.btn-dark{background:#111;color:#fff}.btn-green{background:#0b6b4a;color:#fff}.btn-yellow{background:#ffd166;color:#111}.btn-outline{background:#fff;border:2px solid #111;color:#111}.btn-red{background:#d32f2f;color:#fff}.btn-grey{background:#eee;color:#111}
+.smallbtn{padding:8px 10px;border-radius:999px;border:1px solid #ccc;background:#fff;font-weight:800;font-size:13px}
+.printgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ordercard{border:1.5px solid #eee;border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+.ordercard.active{border-color:#111}
+.timer{font-weight:900;padding:6px 10px;border-radius:999px;display:inline-block;font-size:14px}
+.timer.green{background:#d9f2d9}.timer.yellow{background:#fff0b8}.timer.orange{background:#ffdfa8}.timer.red{background:#ffc9c9;color:#8b0000}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#eee}
+.pill.paid{background:#d9f2d9}.pill.unpaid{background:#ffc9c9}
+.muted{color:#666;font-size:13px;line-height:1.5}.tiny{font-size:12px;color:#666}
+.stickybar{position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:30}
+.stickybar b{font-size:18px}.stickybar button{margin:0;flex:1}
+.hidden{display:none!important}
+.courierline{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+hr{border:0;border-top:1px solid #eee;margin:12px 0}
+.kbd{background:#eee;padding:2px 6px;border-radius:6px;font-size:12px}
+@media print{
+body{background:#fff}body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{display:block!important;position:absolute;left:0;top:0;width:100%;padding:12px;background:#fff;color:#000}.header,.wrap,.stickybar{display:none!important}
 }
-function doPrint(htmlContent){ let w=window.open('','_blank'); if(!w){ alert('אפשר חלונות קופצים להדפסה'); return; } w.document.write(htmlContent); w.document.close(); w.focus(); setTimeout(()=>{ w.print(); }, 300); }
-window.printOrder=(type, orderId)=>{ let o = orderId ? orders.find(x=>x.id==orderId) : lastOrder; if(!o) return alert('אין הזמנה להדפסה'); if(type=='kitchen-en'){ // show preview in Hebrew page + print
-  let prev=document.getElementById('kitchenEnPreview'); if(prev && !orderId){ let s=splitOrder(o); prev.style.display='block'; prev.innerHTML=`<b>🇬🇧 Kitchen Order EN - Preview</b><br>Order #${o.number} - ${o.customer}<br>${s.kitchen.map(i=>itemLinePrint(i,'en')).join('<br>')||'No kitchen items'}<br><br><button onclick="printOrder('kitchen-en')">🖨️ Print EN Now</button>`; }
-  doPrint(buildPrintHTML(o,'kitchen-en')); return; }
-  doPrint(buildPrintHTML(o,type)); };
-window.printOrderById=(id,type)=>{ window.printOrder(type,id); };
-window.printCurrentCart=(type)=>{ let o=buildOrderObj(); if(!o.items.length) return alert('הסל ריק - אין מה להדפיס'); o.number=o.number||'טיוטה'; o.createdAt=Date.now(); if(type=='kitchen-en'){ doPrint(buildPrintHTML(o,'kitchen-en')); return; } doPrint(buildPrintHTML(o,type)); };
+.print-area{display:none;font-family:Arial,sans-serif;color:#000}
+.print-area h1{font-size:22px;margin:0}.print-area h2{font-size:18px;margin:10px 0 4px}
+.print-area .bigpaid{font-size:44px;font-weight:900;border:4px solid #000;text-align:center;padding:10px;margin:12px 0}
+.print-area table{width:100%;border-collapse:collapse}.print-area td,.print-area th{border-bottom:1px solid #000;padding:6px 4px;text-align:right;font-size:15px}.print-area .ltr{text-align:left;direction:ltr}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🍣 סושי בר בזל — הזמנות טלפוניות</h1>
+<p>בוגרשוב 33, תל אביב • <span class="phone">077-9968444</span> • כשר • אפליקציית צוות בלבד</p>
+<div class="tabs">
+<button id="tabBtnOrder" class="active" onclick="showTab('order')">הזמנה חדשה</button>
+<button id="tabBtnHist" onclick="showTab('hist')">היסטוריה <span id="histCount"></span></button>
+<button id="tabBtnCour" onclick="showTab('cour')">שליחים</button>
+</div>
+</div>
 
-window.toggleStickerNoItems=()=>{ stickerNoItems=!stickerNoItems; renderSticker(); };
-function renderSticker(){
- if(!lastOrder) return; document.getElementById('stickerSec').style.display='block'; let o=lastOrder; let items = stickerNoItems ? `ללא פירוט מוצרים\nסהכ ${o.items.reduce((s,i)=>s+i.qty,0)} פריטים` : o.items.map(i=>`${i.qty}x ${i.name} - ${i.price*i.qty} ₪`).join('\n'); let itemsEn = stickerNoItems ? `No item details\nTotal ${o.items.reduce((s,i)=>s+i.qty,0)} items` : o.items.map(i=>`${i.qty}x ${enName(i.name)} - ${i.price*i.qty} NIS`).join('\n'); let el=document.getElementById('sticker'); if(stickerLang=='he'){ el.innerText=`סושי בזל - בוגרשוב 33 תל אביב\nהזמנה #${o.number}\nלקוח: ${o.customer} | ${o.customerPhone}\nכתובת: ${o.address||'איסוף עצמי'}\nאזור: ${o.area} | שליח: ${o.courier||'-'}\n---\n${items}\n---\nמנות: ${o.sub} ₪ | משלוח: ${o.fee} ₪ | סה״כ: ${o.total} ₪\nהערות: ${o.notes||'-'}\n`; } else { el.innerText=`SUSHI BAZEL - Bograshov 33 Tel Aviv\nOrder #${o.number}\nCustomer: ${o.customer} | ${o.customerPhone}\nAddress: ${o.address||'Pickup'}\nArea: ${o.area} | Courier: ${o.courier||'-'}\n---\n${itemsEn}\n---\nSub: ${o.sub} | Delivery: ${o.fee} | Total: ${o.total}\nNotes: ${o.notes||'-'}`; }
- let paidDiv=document.createElement('div'); paidDiv.className='paid '+(o.paid?'yes':'no'); paidDiv.innerText=o.paid?'שולם ✓ PAID':'לא שולם - לתשלום NOT PAID'; el.appendChild(paidDiv); }
-window.toggleStickerLang=()=>{ stickerLang=stickerLang=='he'?'en':'he'; renderSticker(); };
-window.wa=(type)=>{ if(!lastOrder) return; let o=lastOrder; let txt=`הזמנה #${o.number} - ${o.customer}\n${o.items.map(i=>`${i.qty}x ${i.name}`).join('\n')}\nסה״כ ${o.total} ₪ • ${o.paid?'שולם':'לא שולם'}\n${o.address}`; let phone=o.customerPhone.replace(/\D/g,''); if(phone.startsWith('0')) phone='972'+phone.slice(1); window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(txt)}`,'_top'); };
-function renderHist(){ let q=(document.getElementById('histSearch').value||'').toLowerCase(); let list=orders.filter(o=>!q||(o.customer||'').toLowerCase().includes(q)||(o.customerPhone||'').includes(q)).slice().reverse(); document.getElementById('hist').innerHTML=list.map(o=>`<div style="border:1px solid #eee;padding:10px;border-radius:12px;margin:8px 0"><b>#${o.number} - ${o.customer}</b> • ${o.total} ₪ • ${o.paid?'שולם':'לא שולם'} • ${o.status}<br><span class="muted">${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}</span><br><button onclick="editOrder('${o.id}')">ערוך הזמנה</button> <button onclick="dupOrder('${o.id}')">שכפל</button> <button onclick="setStatus('${o.id}','done')">סמן הושלם</button><br><button onclick="printOrder('full','${o.id}')">🖨️ מדבקה</button> <button onclick="printOrder('sushi','${o.id}')">🍣 סושי</button> <button onclick="printOrder('kitchen','${o.id}')">🍳 מטבח</button> <button onclick="printOrder('kitchen-en','${o.id}')">🇬🇧 Kitchen EN</button> <button onclick="sendToCourier('${o.id}')" style="background:#25D366;color:#fff">🛵 לשליח</button> <button onclick="printOrder('sticker-no-items','${o.id}')">🏷️ בלי פירוט</button></div>`).join('')||'אין הזמנות'; }
-window.editOrder=(id)=>{ let o=orders.find(x=>x.id==id); if(!o) return; if(o.status=='out'){ if(!confirm('הזמנה זו כבר יצאה לשליח, בטוח לערוך?')) return; } editingId=id; cart={}; o.items.forEach(i=>{ let key=i.key||variantKey(i.baseId||i.id, !!i.fried, i.protein||null); let nm=i.name||''; let fried=!!i.fried || nm.includes('מטוגן'); let protein=i.protein|| (nm.includes('בקר')?'beef':nm.includes('טופו')?'tofu':nm.includes('(עוף')?'chicken':null); let k2=i.key||variantKey(i.baseId||i.id, fried, protein); cart[k2]={id:i.baseId||i.id, qty:i.qty, fried:fried, protein:protein, unitPrice:i.price, name:nm, key:k2}; }); area=o.areaId||'center'; document.getElementById('custName').value=o.customer||''; document.getElementById('custPhone').value=o.customerPhone||''; document.getElementById('custAddr').value=o.address||''; if(document.getElementById('custCity')) document.getElementById('custCity').value=o.city||''; if(document.getElementById('custStreet')) document.getElementById('custStreet').value=o.street||''; if(document.getElementById('custHouse')) document.getElementById('custHouse').value=o.house||''; if(document.getElementById('custApt')) document.getElementById('custApt').value=o.apt||''; if(document.getElementById('custFloor')) document.getElementById('custFloor').value=o.floor||''; if(document.getElementById('custCode')) document.getElementById('custCode').value=o.code||''; if(document.getElementById('custAddrNotes')) document.getElementById('custAddrNotes').value=o.addrNotes||''; if(document.getElementById('courierPhone')) document.getElementById('courierPhone').value=o.courierPhone||''; try{ let sel=document.getElementById('courierSelect'); if(sel){ let idx=couriers.findIndex(c=>c.name==o.courier && c.phone==o.courierPhone); sel.value = idx>=0 ? String(idx) : (o.courier ? 'other' : ''); } }catch(e){} updateAddrPreview(); document.getElementById('courier').value=o.courier||''; document.getElementById('notes').value=o.notes||''; document.getElementById('paid').checked=o.paid; renderAreas(); renderCart(); show('cash'); window.scrollTo({top:0,behavior:'smooth'}); document.getElementById('saveMsg').innerText='✏️ עורך הזמנה #'+o.number+' - שמור כדי לעדכן את המטבח'; };
-window.dupOrder=(id)=>{ let o=orders.find(x=>x.id==id); if(!o) return; cart={}; o.items.forEach(i=>{ let nm=i.name||''; let fried=!!i.fried || nm.includes('מטוגן'); let protein=i.protein|| (nm.includes('בקר')?'beef':nm.includes('טופו')?'tofu':nm.includes('(עוף')?'chicken':null); let k2=i.key||variantKey(i.baseId||i.id, fried, protein); cart[k2]={id:i.baseId||i.id, qty:i.qty, fried:fried, protein:protein, unitPrice:i.price, name:nm, key:k2}; }); document.getElementById('custName').value=o.customer||''; document.getElementById('custPhone').value=o.customerPhone||''; document.getElementById('custAddr').value=o.address||''; if(document.getElementById('custCity')) document.getElementById('custCity').value=o.city||''; if(document.getElementById('custStreet')) document.getElementById('custStreet').value=o.street||''; if(document.getElementById('custHouse')) document.getElementById('custHouse').value=o.house||''; if(document.getElementById('custApt')) document.getElementById('custApt').value=o.apt||''; if(document.getElementById('custFloor')) document.getElementById('custFloor').value=o.floor||''; if(document.getElementById('custCode')) document.getElementById('custCode').value=o.code||''; if(document.getElementById('custAddrNotes')) document.getElementById('custAddrNotes').value=o.addrNotes||''; if(document.getElementById('courierPhone')) document.getElementById('courierPhone').value=o.courierPhone||''; try{ let sel=document.getElementById('courierSelect'); if(sel){ let idx=couriers.findIndex(c=>c.name==o.courier && c.phone==o.courierPhone); sel.value = idx>=0 ? String(idx) : (o.courier ? 'other' : ''); } }catch(e){} updateAddrPreview(); renderCart(); show('cash'); };
-window.setStatus=async(id,st)=>{ let o=orders.find(x=>x.id==id); if(!o) return; o.status=st; if(firebaseOn){ await updateDoc(doc(db,'orders',id),{status:st}); } else { localStorage.setItem('bazel_orders',JSON.stringify(orders)); renderHist(); renderKitchen(); } };
-function renderKitchen(){ let open=orders.filter(o=>['new','prep','ready'].includes(o.status)); document.getElementById('kitCount').innerText=open.length?`(${open.length})`:''; document.getElementById('kitchen').innerHTML=open.map(o=>{ let mins=Math.floor((Date.now()-o.createdAt)/60000); let cls=mins>45?'red':mins>25?'orange':''; let isAlert=o.notes && /גלוטן|בוטן|אלרג|חריף מאוד/.test(o.notes); return `<div class="kcard ${cls}"><div style="display:flex;justify-content:space-between"><b style="font-size:22px">#${o.number} - ${o.customer}</b><span>${mins} דק׳ • ${new Date(o.createdAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${isAlert?`<div style="background:#ffdddd;padding:8px;border-radius:8px;font-weight:800;margin:8px 0">⚠️ ${o.notes}</div>`:o.notes?`<div class="muted">הערות: ${o.notes}</div>`:''}${o.changes && o.changes.length?`<div style="background:#fff3cd;padding:8px;border-radius:8px;margin:8px 0"><b>עודכן ב-${o.changes[o.changes.length-1].time}:</b> ${o.changes[o.changes.length-1].text}</div>`:''}<div style="font-size:18px;line-height:1.8">${o.items.map(i=>{ let isNew=o.changes && o.changes.length && o.changes[o.changes.length-1].text.includes(i.name) && o.changes[o.changes.length-1].text.includes('הוסיף'); return `<div>${isNew?'<span class="chg-new">+ חדש! </span>':''}<b>${i.qty}x ${baseName(i.name)}</b> <span style="color:#555;font-size:16px">/ ${enName(i.name)}</span></div>`; }).join('')}</div><div class="row" style="margin-top:10px"><button onclick="setStatus('${o.id}','prep')">התחל הכנה</button><button onclick="setStatus('${o.id}','ready')">מוכנה</button><button onclick="setStatus('${o.id}','out')">יצאה לשליח</button><button onclick="editOrder('${o.id}')">ערוך</button></div><div class="row" style="margin-top:8px"><button onclick="printOrder('sushi','${o.id}')">🍣 הדפס בון סושי</button><button onclick="printOrder('kitchen','${o.id}')">🍳 הדפס בון מטבח</button><button onclick="printOrder('kitchen-en','${o.id}')">🇬🇧 Print Kitchen EN</button><button onclick="printOrder('full','${o.id}')">🖨️ הדפס מדבקה</button><button onclick="sendToCourier('${o.id}')" style="background:#25D366;color:#fff">🛵 שלח לשליח</button><button onclick="openWazeForOrder('${o.id}')">🚗 וייז</button><button onclick="printOrder('sticker-no-items','${o.id}')">🏷️ מדבקה בלי פירוט</button></div></div>`; }).join('')||'אין הזמנות פתוחות 🎉'; }
-window.loadOrders=async()=>{ if(firebaseOn){ /* onSnapshot handles */ } else { try{ orders=JSON.parse(localStorage.getItem('bazel_orders')||'[]'); }catch(e){orders=[];} renderHist(); renderKitchen(); } };
-if(firebaseOn){ onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')), snap=>{ orders=snap.docs.map(d=>({id:d.id,...d.data()})); renderHist(); renderKitchen(); }); } else { loadOrders(); setInterval(loadOrders,15000); }
-window.renderMenu=renderMenu; window.renderHist=renderHist; window.renderCats=renderCats; window.renderAreas=renderAreas; window.renderCart=renderCart; window.renderKitchen=renderKitchen;
-renderCats(); renderMenu(); renderAreas(); renderCart(); renderHist(); try{ renderCourierSelect(); updateAddrPreview(); }catch(e){}
-</script></body></html>
+<div class="wrap">
+<!-- ORDER -->
+<div id="tab-order">
+<div class="card">
+<h2>1 • לקוח ואזור משלוח</h2>
+<label>שם לקוח *</label><input id="custName" placeholder="שם מלא">
+<label>טלפון לקוח *</label><input id="custPhone" type="tel" placeholder="05X-XXX-XXXX" dir="ltr" style="text-align:right">
+<label>אזור משלוח * — דמי משלוח ומינימום קבועים, לא משנים</label>
+<div id="zoneList"></div>
+<div id="pickupNote" class="ok hidden">איסוף עצמי — בוגרשוב 33 תל אביב • 0 ₪ • בלי מינימום</div>
+<div id="addrBlock">
+<div class="row"><div><label>עיר *</label><input id="addrCity" value="תל אביב"></div><div><label>רחוב *</label><input id="addrStreet" placeholder="רחוב"></div></div>
+<div class="row"><div><label>מספר בית *</label><input id="addrHouse" placeholder="33"></div><div><label>דירה</label><input id="addrApt" placeholder="דירה"></div><div><label>קומה</label><input id="addrFloor" placeholder="קומה"></div></div>
+<div class="row"><div><label>קוד כניסה</label><input id="addrCode" placeholder="קוד"></div><div><label>הערות כתובת</label><input id="addrNotes" placeholder="ליד, בניין, כניסה..."></div></div>
+<p class="tiny">קישור ווייז מקבל <b>רק</b> עיר + רחוב + מספר בית. בלי דירה / קומה / קוד / הערות.</p>
+<div id="wazePreview" class="tiny"></div>
+</div>
+<label>הערות להזמנה / למטבח</label><textarea id="orderNotes" placeholder="למשל: בלי חריף, בלי בוטנים, להגיע מהר..."></textarea>
+</div>
+
+<div class="card">
+<h2>2 • תפריט — לפי התפריט הרשמי של בוגרשוב</h2>
+<p class="muted">55 תמונות אמיתיות מהדרייב שלך מחוברות למנות שלהן בלבד. שאר המנות נשארות עם אריח ניטרלי עד שתשלח תמונה אמיתית. קונג פאו = עוף פריך עם קשיו, לא קארי. קולה זכוכית = בקבוק זכוכית, לא פחית. קולה זירו מסומנת זירו.</p>
+<div class="searchrow"><input id="menuSearch" placeholder="חיפוש מנה... למשל: סלמון, קונג פאו, קולה"><button class="smallbtn" onclick="clearMenuSearch()">נקה</button></div>
+<div class="chips" id="catChips"></div>
+<label><input type="checkbox" id="showOut" style="width:auto"> הצג גם פריטים שסומנו אזל (אפורים)</label>
+<div class="menu" id="menuGrid"></div>
+</div>
+
+<div class="card">
+<h2>פריט כללי — שם ומחיר חופשי</h2>
+<div class="row"><div><label>שם פריט</label><input id="genName" placeholder="למשל: תוספת, מבצע, פריט מיוחד"></div><div><label>שם באנגלית לבון (לא חובה)</label><input id="genNameEn" placeholder="English name"></div><div><label>מחיר ₪</label><input id="genPrice" type="number" min="0" placeholder="0"></div></div>
+<button class="btn btn-outline" onclick="addGeneric()">➕ הוסף פריט כללי לעגלה</button>
+</div>
+
+<div class="card" id="cartCard">
+<h2>3 • עגלה, תשלום ושליח</h2>
+<div id="cartItems"><p class="muted">העגלה ריקה. הוסף מנות מהתפריט למעלה.</p></div>
+<div class="totals" id="totalsBox"></div>
+<div id="minWarning"></div>
+<label>שליח</label>
+<div class="row"><select id="courierSelect"></select><button class="smallbtn" onclick="showTab('cour')">＋ ניהול שליחים</button></div>
+<label>תשלום</label>
+<div class="paytoggle"><button id="paidBtn" onclick="setPaid(true)">✅ שולם</button><button id="unpaidBtn" onclick="setPaid(false)" class="unpaid-on">❌ לא שולם — לתשלום</button></div>
+<label>אמצעי תשלום</label><select id="payMethod"><option>מזומן</option><option>אשראי</option><option>ביט</option><option>העברה</option><option>אחר</option></select>
+<p class="tiny">מדבקה = בלי פירוט פריטים. בון סושי = רק פריטי סושי. בון מטבח = פריטי מטבח / שרינג / באנים / מרקים.</p>
+<button class="btn btn-green" onclick="saveOrder()">💾 שמור הזמנה להיסטוריה</button>
+<div class="printgrid">
+<button class="btn btn-dark" onclick="doPrint('sticker')">🖨️ הדפסת מדבקה</button>
+<button class="btn btn-dark" onclick="doPrint('sushi')">🖨️ בון סושי</button>
+<button class="btn btn-dark" onclick="doPrint('kitchen-bi')">🖨️ בון מטבח דו-לשוני עברית + אנגלית</button>
+<button class="btn btn-dark" onclick="doPrint('kitchen-en')">🖨️ בון מטבח באנגלית</button>
+</div>
+<button class="btn btn-yellow" onclick="sendWhatsAppCurrent()">💬 וואטסאפ לשליח + קישור ווייז</button>
+<button class="btn btn-grey" onclick="clearCart()">🧹 נקה עגלה</button>
+<p class="tiny" id="waPreview"></p>
+</div>
+
+<div class="card"><h2>הזמנות פעילות — טיימר מטבח צבעוני</h2><p class="muted">ירוק עד 10 דק׳ • צהוב 10–20 • כתום 20–30 • אדום מעל 30 דק׳. הטיימר רץ מהרגע שההזמנה נשמרה.</p><div id="activeOrdersMini"></div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-hist" class="hidden">
+<div class="card"><h2>היסטוריית הזמנות — חיפוש וסינון</h2>
+<input id="histSearch" placeholder="חיפוש: שם, טלפון, מספר הזמנה, רחוב...">
+<div class="row"><div><label>תאריך</label><select id="histDate"><option value="all">הכל</option><option value="today" selected>היום</option></select></div><div><label>תשלום</label><select id="histPaid"><option value="all">הכל</option><option value="paid">שולם</option><option value="unpaid">לא שולם</option></select></div><div><label>אזור</label><select id="histZone"><option value="all">הכל</option></select></div></div>
+<button class="btn btn-green" onclick="exportCSV()">⬇️ ייצוא CSV יומי (היום / מסונן)</button>
+<button class="btn btn-outline" onclick="clearHistory()">מחק היסטוריה (זהירות)</button>
+</div>
+<div class="card"><h2>פעילות עכשיו</h2><div id="activeOrders"></div></div>
+<div class="card"><h2>כל ההזמנות</h2><div id="historyList"></div></div>
+</div>
+
+<!-- COURIERS -->
+<div id="tab-cour" class="hidden">
+<div class="card"><h2>רשימת שליחים שמורים</h2>
+<label>שם שליח</label><input id="newCourierName" placeholder="שם מלא">
+<label>טלפון שליח (לוואטסאפ)</label><input id="newCourierPhone" placeholder="05X-XXX-XXXX" dir="ltr" style="text-align:right">
+<button class="btn btn-dark" onclick="addCourier()">＋ הוסף שליח</button>
+<div id="courierList"></div>
+<p class="tiny">הודעת וואטסאפ לשליח כוללת: שם לקוח, טלפון, כתובת מלאה, וקישור ווייז (רק עיר + רחוב + מספר בית).</p>
+</div>
+<div class="card"><h2>איך מוסיפים תמונה אמיתית של מנה?</h2><p class="muted">יש עכשיו 55 תמונות אמיתיות בקובץ, כל אחת מחוברת רק למנה שלה. שאר המנות בלי תמונה נשארות עם אריח ניטרלי, בכוונה, כדי לא להמציא תמונה שגויה. כשתשלח תמונה אמיתית כאן, אשמור אותה בשורש הריפו בשם המדויק שהקובץ מחפש, למשל:<br><span class="kbd">kung-pao-chicken.jpg</span> • <span class="kbd">cola-glass.jpg</span> • <span class="kbd">cola-zero-glass.jpg</span> • <span class="kbd">cola-can.jpg</span> • <span class="kbd">cola-zero-can.jpg</span><br>האריח הניטרלי יתחלף אוטומטית בתמונה האמיתית. תמונה של מנה אחת לעולם לא תופיע על מנה אחרת.</p></div>
+</div>
+
+</div>
+
+<div class="stickybar"><div>סה״כ: <b id="stickyTotal">0 ₪</b> <span id="stickyCount"></span></div><button class="btn btn-yellow" style="margin:0" onclick="document.getElementById('cartCard').scrollIntoView({behavior:'smooth'})">לעגלה ↓</button></div>
+
+<!-- PRINT AREAS -->
+<div id="print-sticker" class="print-area"></div>
+<div id="print-sushi" class="print-area"></div>
+<div id="print-kitchen-bi" class="print-area"></div>
+<div id="print-kitchen-en" class="print-area"></div>
+
+<script>
+const ZONES=[
+{id:'close',name:'מרכז ת"א קרוב למסעדה',fee:10,min:150},
+{id:'center',name:'מרכז תל אביב',fee:15,min:150},
+{id:'north',name:'צפון תל אביב',fee:20,min:200},
+{id:'south',name:'דרום תל אביב',fee:20,min:200},
+{id:'ramatgan',name:'רמת גן',fee:20,min:250},
+{id:'givatayim',name:'גבעתיים',fee:20,min:250},
+{id:'pickup',name:'איסוף עצמי — בוגרשוב 33 תל אביב',fee:0,min:0},
+];
+const CATS={sharing:'שרינג',soups:'מרקים',veg:'סושי צמחוני',fish:'סושי דגים',nigiri:'ניגירי וסשימי',buns:'באנים',mains:'עיקריות',combos:'קומבינציות',sauces:'רטבים',drinks:'משקאות'};
+const MENU=[
+{id:'pickles',he:'חמוצים יפנים',en:'Japanese Pickles',desc:'כרוב, גזר, מלפפון, ג\'ינג\'ר ותחמיץ יפני',price:26,cat:'sharing',kitchen:1},
+{id:'edamame',he:'אדממה',en:'Edamame',desc:'פולי סויה במלח ים ולימון',price:29,cat:'sharing',kitchen:1},
+{id:'agedashi',he:'אגדאשי טופו',en:'Agedashi Tofu',desc:'טופו משי פריך, ציר דאשי, צנונית וג\'ינג\'ר',price:42,cat:'sharing',kitchen:1},
+{id:'gyoza',he:'גיוזה עוף 4 יח\'',en:'Gyoza Chicken 4 pcs',desc:'כיסונים בעבודת יד במילוי עוף, סויה, צ\'ילי וג\'ינג\'ר',price:59,cat:'sharing',kitchen:1},
+{id:'popcorn',he:'צ\'יקן פופקורן',en:'Popcorn Chicken',desc:'עוף, גלייז צ\'ילי, בצל ירוק ושומשום',price:57,cat:'sharing',kitchen:1},
+{id:'nems2',he:'נאמס ויאטנמי 2 יח\'',en:'Vietnamese Nems 2 pcs',desc:'דף אורז פריך במילוי עוף וירקות, חסה, צ\'ילי ורוטב נוק צ\'אם',price:59,cat:'sharing',kitchen:1},
+{id:'nems4',he:'נאמס ויאטנמי 4 יח\'',en:'Vietnamese Nems 4 pcs',desc:'דף אורז פריך במילוי עוף וירקות',price:79,cat:'sharing',kitchen:1},
+{id:'tamari-dish',he:'טאמארי',en:'Tamari',desc:'כדורי אורז, סלמון וטונה, איולי יוזו, וואסבי, טוביקו שחור ופינגר ליים — מנה, לא רוטב ולא שתייה',price:68,cat:'sharing',sushi:1},
+{id:'chirashi',he:'צ\'יראשי',en:'Chirashi',desc:'קערת סושי: אורז, סלמון, מלפפון, טוביקו סלמון, אבוקדו ושומשום',price:47,cat:'sharing',sushi:1},
+{id:'handroll',he:'הנד רול',en:'Hand Roll',desc:'טרטר טונה, נורי, אורז סושי, ספייסי מיונז, מלפפון ועירית',price:70,cat:'sharing',sushi:1},
+{id:'tataki',he:'טאטאקי סלמון',en:'Tataki Salmon',desc:'סלמון צרוב, סלט מלפפונים, מיזונה, צ\'ילי ושומשום',price:64,cat:'sharing',kitchen:1},
+{id:'sashimi-tokyo',he:'סשימי טוקיו',en:'Sashimi Tokyo',desc:'טונה אדומה, רליש, מלפפון, שאלוט, ג\'ינג\'ר, מיקרו כוסברה וסויה',price:72,cat:'sharing',sushi:1},
+{id:'ricecake',he:'רייס קייק',en:'Rice Cake',desc:'טרטר סלמון, שאלוט, אבוקדו, קוביות אורז קריספי, צ\'ילי ואיולי וואסבי',price:69,cat:'sharing',sushi:1},
+{id:'somtam',he:'סלט סום טאם קולורבי',en:'Som Tam Salad',desc:'ג\'וליאן קולורבי, צ\'ילי, עגבניות, רוטב דגים, בוטנים, כוסברה ונענע',price:53,cat:'sharing',kitchen:1},
+{id:'viet-salad',he:'סלט ויאטנמי',en:'Vietnamese Salad',desc:'אטריות שעועית, מלפפון, גזר, צ\'ילי, רוטב דגים, קריספי שום, בצל ועשבי תיבול',price:56,cat:'sharing',kitchen:1},
+{id:'crispy-chicken-add',he:'תוספת עוף פריך לסלט',en:'Additional Crispy Chicken',desc:'תוספת לסלט ויאטנמי',price:12,cat:'sharing',kitchen:1},
+{id:'gado',he:'גאדו גאדו',en:'Gado Gado Salad',desc:'שבבי אטריות שעועית, פרגית צלויה, שעועית, רוטב בוטנים, מלפפון, גזר, בצל סגול, נענע וכוסברה',price:64,cat:'sharing',kitchen:1},
+{id:'miso',he:'מרק מיסו',en:'Miso Soup',desc:'מרק מיסו קלאסי',price:33,cat:'soups',kitchen:1,img:'miso-soup.jpg'},
+{id:'avocado-roll',he:'אבוקדו רול',en:'Avocado Roll',desc:'אבוקדו, בטטה ושיטאקי עטופים באבוקדו',price:52,cat:'veg',sushi:1},
+{id:'sweetpotato-roll',he:'בטטה רול',en:'Sweet Potato Roll',desc:'בטטה, שיטאקי ומלפפון עטופים בבטטה, שאלוט קריספי, עירית, שומשום וטריאקי',price:52,cat:'veg',sushi:1},
+{id:'crunch-veggie',he:'קראנץ\' ווג\'י',en:'Crunch Veggie',desc:'טמאגו, אבוקדו, שיטאקי, עטוף פנקו וטריאקי',price:52,cat:'veg',sushi:1},
+{id:'futomaki-veg',he:'פוטומאקי צמחוני 5 יח\'',en:'Vegetarian Futomaki 5 pcs',desc:'מלפפון, גזר, עירית, שיטאקי, אושינקו, טמאגו',price:52,cat:'veg',sushi:1},
+{id:'vegan-sandwich',he:'סנדוויץ\' טבעוני',en:'Vegan Sandwich',desc:'בטטה ואבוקדו עטופים בשבבי טמפורה ושומשום',price:54,cat:'veg',sushi:1},
+{id:'classic-salmon',he:'קלאסי סלמון',en:'Classic Salmon',desc:'סלמון ואבוקדו עטופים באבוקדו ושומשום',price:64,cat:'fish',sushi:1},
+{id:'classic-tuna',he:'קלאסי טונה',en:'Classic Tuna',desc:'טונה ואבוקדו עטופים בשבבי קריספי בטטה',price:74,cat:'fish',sushi:1},
+{id:'salmon-tempura',he:'סלמון טמפורה',en:'Salmon Tempura',desc:'סלמון בטמפורה, מלפפון ואבוקדו, שבבי טמפורה וטריאקי',price:68,cat:'fish',sushi:1},
+{id:'tiger',he:'טייגר',en:'Tiger',desc:'סלמון, אבוקדו, נענע עטופים בסלמון ואבוקדו',price:68,cat:'fish',sushi:1},
+{id:'special-salmon',he:'ספיישל סלמון',en:'Special Salmon',desc:'סלמון, מלפפון, עירית, אבוקדו וספייסי מיונז, סלמון צרוב, שבבי בצל ואיולי יוזו',price:75,cat:'fish',sushi:1},
+{id:'sunset',he:'סאנסט',en:'Sunset',desc:'סלמון, אבוקדו ועירית עטופים בסלמון, ספייסי מיונז, טוביקו שחור ופינגר ליים',price:84,cat:'fish',sushi:1},
+{id:'dragon',he:'דרגון',en:'Dragon',desc:'סלמון, אבוקדו וטמאגו עטופים בסלמון צרוב, ספייסי מיונז, טריאקי, קריספי בטטה',price:78,cat:'fish',sushi:1},
+{id:'rainbow',he:'ריינבאו',en:'Rainbow',desc:'אספרגוס, אבוקדו ומלפפון עטופים בהאמאצ\'י, טונה, סלמון ואבוקדו',price:78,cat:'fish',sushi:1},
+{id:'spicy-salmon',he:'ספייסי סלמון',en:'Spicy Salmon',desc:'סלמון קצוץ, נענע, מלפפון ועירית עטופים בסלמון, פינגר ליים, צ\'ילי, כוסברה',price:74,cat:'fish',sushi:1},
+{id:'rosso',he:'רוסו רול',en:'Rosso Roll',desc:'דג לבן בטמפורה, טמאגו, שיטאקי ואספרגוס בציפוי אבוקדו',price:76,cat:'fish',sushi:1},
+{id:'hamachi-roll',he:'האמאצ\'י רול',en:'Hamachi Roll',desc:'מלפפון ועירית עטופים באבוקדו, ספייסי מיונז ופינגר ליים',price:74,cat:'fish',sushi:1},
+{id:'spicy-tuna',he:'ספייסי טונה',en:'Spicy Tuna',desc:'טונה קצוצה, סריראצ\'ה, מלפפון ואושינקו, שבבי טמפורה ואפונת וואסבי',price:73,cat:'fish',sushi:1},
+{id:'philadelphia',he:'פילדלפיה',en:'Philadelphia',desc:'סלמון אפוי, שמנת טבעונית, מלפפון, עירית, מטוגן בטמפורה',price:69,cat:'fish',sushi:1},
+{id:'double-tuna',he:'דאבל טונה',en:'Double Tuna',desc:'טונה, אספרגוס וטמאגו עטופים בטונה, עירית ושומשום',price:86,cat:'fish',sushi:1},
+{id:'manhattan',he:'מנהטן',en:'Manhattan',desc:'סלמון, אספרגוס, שמנת טבעונית עטופים בסלמון, טוביקו סלמון ומיקרו אמרנטוס',price:88,cat:'fish',sushi:1},
+{id:'hurricane',he:'הוריקן',en:'Hurricane',desc:'טונה, בזיליקום ואבוקדו עטופים בסלמון צרוב, פינגר ליים וצ\'ילי',price:82,cat:'fish',sushi:1},
+{id:'salmon-avocado-sandwich',he:'סנדוויץ\' סלמון ואבוקדו',en:'Salmon & Avocado Sandwich',desc:'סלמון ואבוקדו עטופים בשבבי טמפורה ושומשום',price:68,cat:'fish',sushi:1},
+{id:'double-salmon',he:'דאבל סלמון',en:'Double Salmon',desc:'סלמון, אבוקדו ואספרגוס עטופים בסלמון ואיולי כמהין',price:76,cat:'fish',sushi:1},
+{id:'salmon-hamachi-duo',he:'דואט סלמון האמאצ\'י',en:'Salmon & Hamachi Duo',desc:'אבוקדו ומלפפון עטופים בסלמון',price:78,cat:'fish',sushi:1},
+{id:'nigiri-salmon',he:'ניגירי סלמון 2 יח\'',en:'Nigiri Salmon 2 pcs',desc:'ניגירי סלמון',price:42,cat:'nigiri',sushi:1},
+{id:'nigiri-tuna',he:'ניגירי טונה 2 יח\'',en:'Nigiri Tuna 2 pcs',desc:'ניגירי טונה',price:46,cat:'nigiri',sushi:1},
+{id:'nigiri-hamachi',he:'ניגירי האמאצ\'י 2 יח\'',en:'Nigiri Hamachi 2 pcs',desc:'ניגירי האמאצ\'י',price:48,cat:'nigiri',sushi:1},
+{id:'sashimi-salmon',he:'סשימי סלמון',en:'Sashimi Salmon',desc:'סשימי סלמון',price:57,cat:'nigiri',sushi:1},
+{id:'sashimi-tuna',he:'סשימי טונה',en:'Sashimi Tuna',desc:'סשימי טונה',price:64,cat:'nigiri',sushi:1},
+{id:'sashimi-hamachi',he:'סשימי האמאצ\'י',en:'Sashimi Hamachi',desc:'סשימי האמאצ\'י',price:68,cat:'nigiri',sushi:1},
+{id:'bun-katsu',he:'באן קאצ\'יו עוף',en:'Bun Chicken Katsu e Pepe',desc:'באן מאודה 2 יח\', חסה, ספייסי מיונז, בזיל, צ\'ילי, בצל סגול ומלפפון חמוץ',price:64,cat:'buns',kitchen:1},
+{id:'bun-asado',he:'באן אסאדו מפורק',en:'Bun Pulled Asado',desc:'באן מאודה 2 יח\', חסה, ספייסי מיונז, בזיל, צ\'ילי, בצל סגול ומלפפון חמוץ',price:68,cat:'buns',kitchen:1},
+{id:'bun-seabream',he:'באן דניס בטמפורה',en:'Bun Tempura Sea Bream',desc:'באן מאודה 2 יח\', חסה, ספייסי מיונז, בזיל, צ\'ילי, בצל סגול ומלפפון חמוץ',price:72,cat:'buns',kitchen:1},
+{id:'yakisoba-chicken',he:'יאקיסובה עוף',en:'Yakisoba Chicken',desc:'אטריות ביצים, עוף, בצל, פטריות, בוק צ\'וי, סויה מתובלת וג\'ינג\'ר',price:74,cat:'mains',kitchen:1},
+{id:'yakisoba-tofu',he:'יאקיסובה טופו',en:'Yakisoba Tofu',desc:'אטריות ביצים, טופו, בצל, פטריות, בוק צ\'וי, סויה מתובלת וג\'ינג\'ר',price:74,cat:'mains',kitchen:1},
+{id:'yakisoba-beef',he:'יאקיסובה בקר',en:'Yakisoba Beef',desc:'אטריות ביצים, בקר, בצל, פטריות, בוק צ\'וי, סויה מתובלת וג\'ינג\'ר',price:84,cat:'mains',kitchen:1},
+{id:'padseeew-chicken',he:'פאד סי יו עוף',en:'Pad See Ew Chicken',desc:'אטריות אורז טריות, עוף, ביצה, בוק צ\'וי, פטריות וסויה כהה',price:74,cat:'mains',kitchen:1},
+{id:'padseeew-tofu',he:'פאד סי יו טופו',en:'Pad See Ew Tofu',desc:'אטריות אורז טריות, טופו, ביצה, בוק צ\'וי, פטריות וסויה כהה',price:74,cat:'mains',kitchen:1},
+{id:'padseeew-beef',he:'פאד סי יו בקר',en:'Pad See Ew Beef',desc:'אטריות אורז טריות, בקר, ביצה, בוק צ\'וי, פטריות וסויה כהה',price:84,cat:'mains',kitchen:1},
+{id:'padthai-chicken',he:'פאד תאי עוף',en:'Pad Thai Chicken',desc:'אטריות אורז טריות, עוף, ביצה, גזר, נבטים, בצל ירוק, תמרינדי, בוטנים וכוסברה',price:74,cat:'mains',kitchen:1},
+{id:'padthai-tofu',he:'פאד תאי טופו',en:'Pad Thai Tofu',desc:'אטריות אורז טריות, טופו, ביצה, גזר, נבטים, בצל ירוק, תמרינדי, בוטנים וכוסברה',price:74,cat:'mains',kitchen:1},
+{id:'padthai-beef',he:'פאד תאי בקר',en:'Pad Thai Beef',desc:'אטריות אורז טריות, בקר, ביצה, גזר, נבטים, בצל ירוק, תמרינדי, בוטנים וכוסברה',price:84,cat:'mains',kitchen:1},
+{id:'kung-pao',he:'קונג פאו צ\'יקן',en:'Kung Pao Chicken',desc:'עוף פריך, ג\'ינג\'ר, פלפל אדום, בצל לבן, שיטאקי, קשיו, מחית צ\'ילי, בצל ירוק, שושקה וקריספי שום, עם אורז מאודה — לא קארי',price:76,cat:'mains',kitchen:1,img:'kung-pao-chicken.jpg'},
+{id:'chicken-curry',he:'עוף בתבשיל קארי',en:'Chicken in Curry Sauce',desc:'קארי ירוק, קרם קוקוס, שעועית ירוקה, ברוקולי, בזיליקום וצ\'ילי אדום, עם אורז מאודה',price:84,cat:'mains',kitchen:1},
+{id:'pad-kaprow',he:'פאד קפאו',en:'Pad Kaprow',desc:'בקר קצוץ, שום, צ\'ילי, שעועית ירוקה, בצל לבן, בזיליקום וביצת עין בווק, עם אורז מאודה',price:82,cat:'mains',kitchen:1},
+{id:'ramen',he:'ראמן עוף',en:'Chicken Ramen',desc:'ציר עוף עמוק, פרגית, אטריות ראמן, פטריות, נורי, שומשום, בצל ירוק, טוגראשי וביצה רכה',price:82,cat:'mains',kitchen:1},
+{id:'salmon-fillet',he:'פילה סלמון חרוך במחבת',en:'Pan-Seared Salmon Fillet',desc:'בוק צ\'וי, שעועית ירוקה, שום, פטריות, עם אורז מאודה',price:104,cat:'mains',kitchen:1},
+{id:'combo-vegan',he:'קומבו טבעוני 16 יח\'',en:'Vegan Combo 16 pcs',desc:'מאקי אבוקדו ומלפפון 8 + אבוקדו רול 4 + בטטה רול 4',price:74,cat:'combos',sushi:1},
+{id:'combo-bazel',he:'קומבו בזל 16 יח\'',en:'Bazel Combo 16 pcs',desc:'מאקי סלמון ואבוקדו 4 + מאקי טונה ומלפפון 4 + קלאסי טונה 4 + סאנסט 4',price:106,cat:'combos',sushi:1},
+{id:'combo-salmon',he:'קומבו סלמון 18 יח\'',en:'Salmon Combo 18 pcs',desc:'מאקי סלמון ואבוקדו 8 + קלאסי סלמון 4 + סלמון טמפורה 4 + ניגירי סלמון 2',price:138,cat:'combos',sushi:1},
+{id:'combo-tlv',he:'קומבו TLV 28 יח\'',en:'TLV Combo 28 pcs',desc:'מאקי סלמון 8 + מאקי טונה 8 + קלאסי סלמון 4 + קלאסי טונה 4 + סנדוויץ\' סלמון ואבוקדו 4',price:197,cat:'combos',sushi:1},
+{id:'sauce-soy',he:'רוטב סויה',en:'Soy Sauce',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-ginger',he:'ג\'ינג\'ר כבוש',en:'Pickled Ginger',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-wasabi',he:'וואסבי',en:'Wasabi',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-spicy-mayo',he:'ספייסי מיונז',en:'Spicy Mayo',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-teriyaki',he:'טריאקי',en:'Teriyaki',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-sweet-chili',he:'צ\'ילי מתוק',en:'Sweet Chili',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-sesame',he:'שומשום',en:'Sesame',desc:'רוטב — 2 ₪',price:2,cat:'sauces'},
+{id:'sauce-truffle',he:'איולי כמהין',en:'Truffle Aioli',desc:'רוטב — 7 ₪',price:7,cat:'sauces'},
+{id:'cola-glass',he:'קולה זכוכית',en:'Coca-Cola Glass Bottle',desc:'בקבוק זכוכית — לא פחית',price:14,cat:'drinks',img:'cola-glass.jpg'},
+{id:'cola-zero-glass',he:'קולה זירו זכוכית',en:'Coca-Cola Zero Glass Bottle — ZERO',desc:'בקבוק זכוכית, מסומן זירו — לא פחית',price:14,cat:'drinks',img:'cola-zero-glass.jpg'},
+{id:'cola-can',he:'קולה פחית',en:'Coca-Cola Can',desc:'פחית',price:14,cat:'drinks',img:'cola-can.jpg'},
+{id:'cola-zero-can',he:'קולה זירו פחית',en:'Coca-Cola Zero Can — ZERO',desc:'פחית, מסומנת זירו',price:14,cat:'drinks',img:'cola-zero-can.jpg'},
+{id:'sprite-can',he:'ספרייט פחית',en:'Sprite Can',desc:'פחית',price:14,cat:'drinks',img:'sprite-can.jpg'},
+{id:'sprite-zero-can',he:'ספרייט זירו פחית',en:'Sprite Zero Can — ZERO',desc:'פחית, מסומנת זירו',price:14,cat:'drinks',img:'sprite-zero-can.jpg'},
+{id:'fanta',he:'פאנטה',en:'Fanta',desc:'פאנטה',price:14,cat:'drinks',img:'fanta.jpg'},
+{id:'prigat-orange',he:'פריגת תפוזים',en:'Prigat Orange',desc:'פריגת תפוזים',price:14,cat:'drinks'},
+{id:'limonana',he:'לימונענע',en:'Prigat Lemon & Mint',desc:'לימון ונענע של פריגת — לא לימונדה',price:14,cat:'drinks'},
+{id:'prigat-grape',he:'פריגת ענבים',en:'Prigat Grape',desc:'פריגת ענבים',price:14,cat:'drinks'},
+{id:'malt',he:'מאלט',en:'Root Beer / Malt',desc:'מאלט — התפריט האנגלי קורא לו Root Beer',price:14,cat:'drinks'},
+{id:'apple-cider',he:'סיידר תפוחים צלול',en:'Clear Apple Cider',desc:'סיידר תפוחים צלול',price:16,cat:'drinks'},
+{id:'fuze-peach',he:'פיוז טי אפרסק',en:'Fuze Tea Peach',desc:'פיוז טי אפרסק',price:16,cat:'drinks'},
+{id:'mineral-water',he:'מים מינרלים',en:'Mineral Water',desc:'מים מינרלים',price:12,cat:'drinks'},
+{id:'soda',he:'סודה',en:'Soda',desc:'סודה',price:12,cat:'drinks'},
+{id:'flavored-water',he:'מים בטעמים',en:'Flavored Water',desc:'מים בטעמים',price:14,cat:'drinks'},
+{id:'ferrarelle',he:'פררלה 750 מ"ל',en:'Ferrarelle 750 ml',desc:'פררלה — עם שני רישים, לא פרלה',price:32,cat:'drinks'},
+];
+let cart=[]; let paid=false; let outOfStock=JSON.parse(localStorage.getItem('bazel_out')||'{}');
+let couriers=JSON.parse(localStorage.getItem('bazel_couriers')||'[{"name":"שליח 1","phone":""}]');
+let orders=JSON.parse(localStorage.getItem('bazel_orders')||'[]');
+let activeCat='all'; let currentZone='close';
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function money(n){return Number(n||0).toFixed(0)+' ₪'}
+function getZone(id){return ZONES.find(z=>z.id===id)||ZONES[0]}
+function renderZones(){const el=document.getElementById('zoneList');el.innerHTML=ZONES.map(z=>`<label class="zone ${z.id===currentZone?'selected':''}"><input type="radio" name="zone" ${z.id===currentZone?'checked':''} onclick="setZone('${z.id}')"><div><b>${z.name}</b><br><small>${z.fee} ₪ משלוח • מינימום ${z.min?z.min+' ₪':'בלי מינימום'}</small></div></label>`).join('');document.getElementById('pickupNote').classList.toggle('hidden',currentZone!=='pickup');document.getElementById('addrBlock').classList.toggle('hidden',currentZone==='pickup');updateWaze();renderCart()}
+function setZone(id){currentZone=id;renderZones()}
+function renderCats(){const chips=document.getElementById('catChips');let html=`<button class="${activeCat==='all'?'active':''}" onclick="setCat('all')">הכל</button>`;for(const k in CATS){html+=`<button class="${activeCat===k?'active':''}" onclick="setCat('${k}')">${CATS[k]}</button>`}chips.innerHTML=html}
+function setCat(c){activeCat=c;renderCats();renderMenu()}
+function renderMenu(){const q=(document.getElementById('menuSearch').value||'').trim();const showOut=document.getElementById('showOut').checked;const grid=document.getElementById('menuGrid');const list=MENU.filter(m=>{if(activeCat!=='all'&&m.cat!==activeCat)return false;if(q&&!(m.he.includes(q)||m.en.toLowerCase().includes(q.toLowerCase())||m.desc.includes(q)))return false;if(outOfStock[m.id]&&!showOut)return false;return true});if(!list.length){grid.innerHTML='<p class="muted">לא נמצאו מנות.</p>';return}grid.innerHTML=list.map(m=>{const isOut=!!outOfStock[m.id];const _imgSrc=m.img||(m.id+'.jpg');const imgHtml=`<img src="${_imgSrc}" alt="" onerror="this.remove()">`;return `<div class="item ${isOut?'out':''}"><div class="tile cat-${m.cat}">${imgHtml}<span>${esc(m.he)}<small>${esc(m.en)}</small></span></div><div class="item-body"><h4>${esc(m.he)} ${isOut?'<span class="badge">אזל</span>':''}</h4><div class="en">${esc(m.en)}</div><div class="desc">${esc(m.desc)}</div><div class="item-foot"><span class="price">${m.price} ₪</span><div><button class="outbtn" onclick="toggleOut('${m.id}')">${isOut?'החזר למלאי':'סמן אזל'}</button> <button class="addbtn" ${isOut?'disabled':''} onclick="addToCart('${m.id}')">+ הוסף</button></div></div></div></div>`}).join('')}
+function toggleOut(id){outOfStock[id]=!outOfStock[id];if(!outOfStock[id])delete outOfStock[id];localStorage.setItem('bazel_out',JSON.stringify(outOfStock));renderMenu()}
+function clearMenuSearch(){document.getElementById('menuSearch').value='';renderMenu()}
+function addToCart(id){const m=MENU.find(x=>x.id===id);if(!m||outOfStock[id])return;const ex=cart.find(c=>c.id===id);if(ex)ex.qty++;else cart.push({id:m.id,he:m.he,en:m.en,price:m.price,qty:1,note:'',cat:m.cat,sushi:!!m.sushi,kitchen:!!m.kitchen});renderCart()}
+function addGeneric(){const n=document.getElementById('genName').value.trim();const en=document.getElementById('genNameEn').value.trim()||n;const p=Number(document.getElementById('genPrice').value);if(!n||!(p>=0)){alert('מלא שם פריט ומחיר');return}const id='gen-'+Date.now();cart.push({id,he:n,en:en,price:p,qty:1,note:'',cat:'mains',kitchen:1,sushi:0});document.getElementById('genName').value='';document.getElementById('genNameEn').value='';document.getElementById('genPrice').value='';renderCart()}
+function renderCart(){const el=document.getElementById('cartItems');if(!cart.length){el.innerHTML='<p class="muted">העגלה ריקה.</p>'}else{el.innerHTML=cart.map((c,i)=>`<div class="cartline"><div style="flex:1"><b>${esc(c.he)}</b> <span class="tiny">${esc(c.en)}</span><br><span class="tiny">${c.price} ₪ × ${c.qty} = ${c.price*c.qty} ₪</span><input class="noteinput" placeholder="הערה לפריט (למשל: בלי חריף)" value="${esc(c.note)}" oninput="cart[${i}].note=this.value"></div><div class="qty"><button onclick="changeQty(${i},-1)">−</button><b>${c.qty}</b><button onclick="changeQty(${i},1)">+</button></div><button class="smallbtn" onclick="removeCart(${i})">✕</button></div>`).join('')}const zone=getZone(currentZone);const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);const total=sub+zone.fee;document.getElementById('totalsBox').innerHTML=`<div class="totals">סכום מנות: <b>${sub} ₪</b><br>משלוח (${zone.name}): <b>${zone.fee} ₪</b><br>סה״כ: <b>${total} ₪</b></div>`;const mw=document.getElementById('minWarning');if(zone.min&&sub<zone.min){mw.innerHTML=`<div class="warn">⚠️ מתחת למינימום: חסר ${zone.min-sub} ₪ להגעה למינימום ${zone.min} ₪ באזור ${zone.name}</div>`}else if(zone.min){mw.innerHTML=`<div class="ok">✅ עברת את המינימום (${zone.min} ₪)</div>`}else{mw.innerHTML=''}document.getElementById('stickyTotal').textContent=total+' ₪';document.getElementById('stickyCount').textContent=cart.length?`• ${cart.reduce((s,c)=>s+c.qty,0)} פריטים`:'';updateWaze();updateWaPreview()}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart()}
+function removeCart(i){cart.splice(i,1);renderCart()}
+function clearCart(){cart=[];renderCart()}
+function setPaid(v){paid=v;document.getElementById('paidBtn').className=paid?'paid-on':'';document.getElementById('unpaidBtn').className=paid?'':'unpaid-on';updateWaPreview()}
+function fullAddress(o){if(o.zone==='pickup')return 'איסוף עצמי — בוגרשוב 33 תל אביב';let parts=[];if(o.city)parts.push(o.city);if(o.street)parts.push(o.street);if(o.house)parts.push(o.house);let base=parts.join(' ');let extra=[];if(o.apt)extra.push('דירה '+o.apt);if(o.floor)extra.push('קומה '+o.floor);if(o.code)extra.push('קוד '+o.code);if(o.addrNotes)extra.push(o.addrNotes);return base+(extra.length?' • '+extra.join(' • '):'')}
+function wazeLink(o){if(o.zone==='pickup')return 'https://waze.com/ul?q='+encodeURIComponent('בוגרשוב 33 תל אביב');const q=[o.city||'',o.street||'',o.house||''].join(' ').trim();return 'https://waze.com/ul?q='+encodeURIComponent(q)}
+function updateWaze(){const o=buildCurrentOrder(false);const el=document.getElementById('wazePreview');if(!el)return;if(currentZone==='pickup'){el.innerHTML='ווייז לאיסוף: <a href="'+wazeLink(o)+'" target="_blank">פתח ווייז — בוגרשוב 33 תל אביב</a>';return}if(o.city&&o.street&&o.house){el.innerHTML='ווייז (רק עיר + רחוב + מספר בית): <a href="'+wazeLink(o)+'" target="_blank">'+esc(o.city+' '+o.street+' '+o.house)+' ↗</a>';}else{el.innerHTML='מלא עיר + רחוב + מספר בית כדי לקבל קישור ווייז.'}}
+function buildCurrentOrder(withNumber){const zone=getZone(currentZone);const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);const o={num:withNumber?('BZ-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(orders.length+1).padStart(3,'0')):'טיוטה',createdAt:new Date().toISOString(),name:document.getElementById('custName').value.trim(),phone:document.getElementById('custPhone').value.trim(),zone:currentZone,zoneName:zone.name,fee:zone.fee,min:zone.min,city:document.getElementById('addrCity').value.trim(),street:document.getElementById('addrStreet').value.trim(),house:document.getElementById('addrHouse').value.trim(),apt:document.getElementById('addrApt').value.trim(),floor:document.getElementById('addrFloor').value.trim(),code:document.getElementById('addrCode').value.trim(),addrNotes:document.getElementById('addrNotes').value.trim(),notes:document.getElementById('orderNotes').value.trim(),courier:document.getElementById('courierSelect').value||'',courierName:(()=>{const c=couriers.find(x=>x.phone===document.getElementById('courierSelect').value);return c?c.name:document.getElementById('courierSelect').value})(),paid:paid,payMethod:document.getElementById('payMethod').value,items:JSON.parse(JSON.stringify(cart)),subtotal:sub,total:sub+zone.fee,done:false};o.fullAddr=fullAddress(o);o.waze=wazeLink(o);return o}
+function validateOrder(o){if(!cart.length){alert('העגלה ריקה');return false}if(!o.name){alert('מלא שם לקוח');return false}if(!o.phone){alert('מלא טלפון לקוח');return false}if(o.zone!=='pickup'){if(!o.city||!o.street||!o.house){alert('למשלוח מלא עיר + רחוב + מספר בית');return false}}if(o.min&&o.subtotal<o.min){if(!confirm(`מתחת למינימום ${o.min} ₪ (חסר ${o.min-o.subtotal} ₪). להמשיך בכל זאת?`))return false}return true}
+function saveOrder(){const o=buildCurrentOrder(true);if(!validateOrder(o))return;o.num='BZ-'+String(orders.length+1).padStart(4,'0');orders.unshift(o);localStorage.setItem('bazel_orders',JSON.stringify(orders));cart=[];document.getElementById('custName').value='';document.getElementById('custPhone').value='';document.getElementById('orderNotes').value='';document.getElementById('addrApt').value='';document.getElementById('addrFloor').value='';document.getElementById('addrCode').value='';document.getElementById('addrNotes').value='';setPaid(false);renderCart();renderHistory();renderActive();alert('הזמנה '+o.num+' נשמרה! טיימר מטבח התחיל.');showTab('hist')}
+function doPrint(type){let o;let isSaved=false;const btn=event&&event.target;if(window._printOrder){o=window._printOrder;isSaved=true;window._printOrder=null}else{o=buildCurrentOrder(false);if(!cart.length){alert('העגלה ריקה');return}if(!o.name)o.name='—';if(!o.phone)o.phone='—'}preparePrint(type,o);document.querySelectorAll('.print-area').forEach(d=>d.classList.remove('active'));const el=document.getElementById(type==='sticker'?'print-sticker':type==='sushi'?'print-sushi':type==='kitchen-bi'?'print-kitchen-bi':'print-kitchen-en');el.style.display='block';setTimeout(()=>{window.print();setTimeout(()=>{document.querySelectorAll('.print-area').forEach(d=>d.style.display='none')},300)},100)}
+function preparePrint(type,o){const date=new Date(o.createdAt||Date.now()).toLocaleString('he-IL');const paidHtml=o.paid?'✅ שולם':'❌ לא שולם — לתשלום';const courierHtml=o.courierName?`שליח: <b>${esc(o.courierName)}</b> ${o.courier?esc(o.courier):''}`:'שליח: —';if(type==='sticker'){document.getElementById('print-sticker').innerHTML=`<h1>סושי בר בזל — מדבקה</h1><p>הזמנה ${esc(o.num)} • ${date} • ${esc(o.zoneName)} • ${esc(o.payMethod||'')}</p><h2>לקוח: ${esc(o.name)}</h2><p style="font-size:18px">טלפון: <b dir="ltr">${esc(o.phone)}</b></p><p style="font-size:17px">כתובת: <b>${esc(o.fullAddr)}</b></p><p>${courierHtml}</p><p>סה״כ: <b>${o.total} ₪</b> (מנות ${o.subtotal} ₪ + משלוח ${o.fee} ₪)</p><div class="bigpaid">${paidHtml}</div><p>הערות: ${esc(o.notes||'—')}</p><p>בוגרשוב 33 תל אביב • 077-9968444</p>`}
+if(type==='sushi'){const items=o.items.filter(i=>i.sushi);document.getElementById('print-sushi').innerHTML=`<h1>בון סושי — Sushi Bon</h1><p>הזמנה ${esc(o.num)} • ${date} • לקוח ${esc(o.name)} • ${esc(o.zoneName)}</p><p>הערות: ${esc(o.notes||'—')}</p><table><tr><th>כמות</th><th>מנה</th><th>הערה</th></tr>${items.length?items.map(i=>`<tr><td><b>${i.qty}×</b></td><td>${esc(i.he)}<br><span class="ltr">${esc(i.en)}</span></td><td>${esc(i.note||'')}</td></tr>`).join(''):'<tr><td colspan="3">אין פריטי סושי בהזמנה</td></tr>'}</table>`}
+if(type==='kitchen-bi'){const items=o.items.filter(i=>i.kitchen||(!i.sushi&&i.cat!=='drinks'&&i.cat!=='sauces'));document.getElementById('print-kitchen-bi').innerHTML=`<h1>בון מטבח דו-לשוני — Kitchen Bon Bilingual</h1><p>הזמנה ${esc(o.num)} • ${date} • לקוח ${esc(o.name)} • ${esc(o.zoneName)}</p><p>הערות: ${esc(o.notes||'—')}</p><table><tr><th>כמות</th><th>מנה עברית + English</th><th>הערה</th></tr>${items.length?items.map(i=>`<tr><td><b>${i.qty}×</b></td><td>${esc(i.he)}<br><span class="ltr">${esc(i.en)}</span></td><td>${esc(i.note||'')}</td></tr>`).join(''):'<tr><td colspan="3">אין פריטי מטבח בהזמנה</td></tr>'}</table><p>רטבים / שתייה לא בבון זה — ראה עגלה.</p>`}
+if(type==='kitchen-en'){const items=o.items.filter(i=>i.kitchen||(!i.sushi&&i.cat!=='drinks'&&i.cat!=='sauces'));document.getElementById('print-kitchen-en').innerHTML=`<div class="ltr"><h1>KITCHEN BON — ENGLISH ONLY</h1><p>Order ${esc(o.num)} • ${date} • Customer ${esc(o.name)} • ${esc(o.zoneName)}</p><p>Notes: ${esc(o.notes||'—')}</p><table><tr><th>Qty</th><th>Item</th><th>Note</th></tr>${items.length?items.map(i=>`<tr><td><b>${i.qty}x</b></td><td>${esc(i.en)}</td><td>${esc(i.note||'')}</td></tr>`).join(''):'<tr><td colspan="3">No kitchen items</td></tr>'}</table></div>`}
+}
+function waPhone(raw){let d=String(raw||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);if(d.startsWith('972'))return d;return d}
+function buildWaText(o){return `היי ${o.courierName||'שליח'}, הזמנה חדשה — סושי בר בזל 🍣\nלקוח: ${o.name}\nטלפון לקוח: ${o.phone}\nכתובת מלאה: ${o.fullAddr}\nווייז: ${o.waze}\nסה״כ: ${o.total} ₪ — ${o.paid?'שולם ✅':'לא שולם — לתשלום ❌'}\nהערות: ${o.notes||'—'}\nהזמנה: ${o.num}`;}
+function updateWaPreview(){const o=buildCurrentOrder(false);document.getElementById('waPreview').textContent='תצוגה מקדימה לווטסאפ: '+buildWaText(o).replace(/\n/g,' • ')}
+function sendWhatsAppCurrent(){const o=buildCurrentOrder(false);if(!cart.length){alert('העגלה ריקה');return}if(!o.name||!o.phone){alert('מלא שם וטלפון לקוח');return}const courierPhone=document.getElementById('courierSelect').value;if(!courierPhone){alert('בחר שליח');showTab('cour');return}const url='https://wa.me/'+waPhone(courierPhone)+'?text='+encodeURIComponent(buildWaText(o));window.open(url,'_blank')}
+function sendWhatsAppSaved(idx){const o=orders[idx];if(!o)return;const phone=o.courier;if(!phone){alert('אין טלפון שליח בהזמנה זו');return}window.open('https://wa.me/'+waPhone(phone)+'?text='+encodeURIComponent(buildWaText(o)),'_blank')}
+function renderCouriers(){const sel=document.getElementById('courierSelect');sel.innerHTML='<option value="">— בחר שליח —</option>'+couriers.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} ${c.phone?esc(c.phone):''}</option>`).join('');const list=document.getElementById('courierList');list.innerHTML=couriers.map((c,i)=>`<div class="courierline"><div style="flex:1"><b>${esc(c.name)}</b><br><span dir="ltr">${esc(c.phone)}</span></div><button class="smallbtn" onclick="deleteCourier(${i})">מחק</button></div>`).join('')||'<p class="muted">אין שליחים שמורים.</p>'}
+function addCourier(){const n=document.getElementById('newCourierName').value.trim();const p=document.getElementById('newCourierPhone').value.trim();if(!n){alert('מלא שם שליח');return}couriers.push({name:n,phone:p});localStorage.setItem('bazel_couriers',JSON.stringify(couriers));document.getElementById('newCourierName').value='';document.getElementById('newCourierPhone').value='';renderCouriers();alert('שליח נשמר')}
+function deleteCourier(i){if(!confirm('למחוק שליח?'))return;couriers.splice(i,1);localStorage.setItem('bazel_couriers',JSON.stringify(couriers));renderCouriers()}
+function showTab(t){document.getElementById('tab-order').classList.toggle('hidden',t!=='order');document.getElementById('tab-hist').classList.toggle('hidden',t!=='hist');document.getElementById('tab-cour').classList.toggle('hidden',t!=='cour');document.getElementById('tabBtnOrder').classList.toggle('active',t==='order');document.getElementById('tabBtnHist').classList.toggle('active',t==='hist');document.getElementById('tabBtnCour').classList.toggle('active',t==='cour');if(t==='hist')renderHistory()}
+function timerClass(min){if(min<10)return 'green';if(min<20)return 'yellow';if(min<30)return 'orange';return 'red'}
+function timerHtml(o){const mins=Math.max(0,Math.floor((Date.now()-new Date(o.createdAt).getTime())/60000));const secs=Math.max(0,Math.floor(((Date.now()-new Date(o.createdAt).getTime())/1000)%60));return `<span class="timer ${timerClass(mins)}" data-created="${o.createdAt}">⏱ ${mins}:${String(secs).padStart(2,'0')} דק׳</span>`}
+function renderActive(){const act=orders.filter(o=>!o.done);const html=act.length?act.map((o,idx)=>{const gi=orders.indexOf(o);return `<div class="ordercard active"><b>${esc(o.num)}</b> ${timerHtml(o)} <span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?'שולם':'לא שולם'}</span><br><b>${esc(o.name)}</b> • ${esc(o.phone)} • ${esc(o.zoneName)}<br><span class="tiny">${esc(o.fullAddr)} • ${new Date(o.createdAt).toLocaleString('he-IL')}</span><br><span class="tiny">${o.items.map(i=>i.qty+'× '+i.he).join(' • ')}</span><br><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="smallbtn" onclick="reprint(${gi},'sticker')">מדבקה</button><button class="smallbtn" onclick="reprint(${gi},'sushi')">סושי</button><button class="smallbtn" onclick="reprint(${gi},'kitchen-bi')">מטבח דו-לשוני</button><button class="smallbtn" onclick="reprint(${gi},'kitchen-en')">מטבח EN</button><button class="smallbtn" onclick="sendWhatsAppSaved(${gi})">וואטסאפ</button><button class="smallbtn" onclick="markDone(${gi})">✅ הושלם</button><button class="smallbtn" onclick="togglePaidSaved(${gi})">${o.paid?'סמן לא שולם':'סמן שולם'}</button></div></div>`}).join(''):'<p class="muted">אין הזמנות פעילות.</p>';document.getElementById('activeOrders').innerHTML=html;document.getElementById('activeOrdersMini').innerHTML=html;document.getElementById('histCount').textContent=act.length?`(${act.length})`:''}
+function reprint(idx,type){window._printOrder=orders[idx];doPrint(type)}
+function markDone(idx){orders[idx].done=true;localStorage.setItem('bazel_orders',JSON.stringify(orders));renderActive();renderHistory()}
+function togglePaidSaved(idx){orders[idx].paid=!orders[idx].paid;localStorage.setItem('bazel_orders',JSON.stringify(orders));renderActive();renderHistory()}
+function filteredOrders(){const q=(document.getElementById('histSearch').value||'').toLowerCase();const dateF=document.getElementById('histDate').value;const paidF=document.getElementById('histPaid').value;const zoneF=document.getElementById('histZone').value;return orders.filter(o=>{if(dateF==='today'&&new Date(o.createdAt).toDateString()!==new Date().toDateString())return false;if(paidF==='paid'&&!o.paid)return false;if(paidF==='unpaid'&&o.paid)return false;if(zoneF!=='all'&&o.zone!==zoneF)return false;if(q&&!(o.name.toLowerCase().includes(q)||o.phone.includes(q)||o.num.toLowerCase().includes(q)||o.fullAddr.toLowerCase().includes(q)||o.items.some(i=>i.he.includes(q))))return false;return true})}
+function renderHistory(){renderActive();const list=filteredOrders();document.getElementById('historyList').innerHTML=list.length?list.map((o)=>{const gi=orders.indexOf(o);return `<div class="ordercard"><b>${esc(o.num)}</b> ${o.done?'<span class="pill">הושלם</span>':timerHtml(o)} <span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?'שולם':'לא שולם'}</span><br><b>${esc(o.name)}</b> • ${esc(o.phone)} • ${esc(o.zoneName)}<br><span class="tiny">${esc(o.fullAddr)} • ${new Date(o.createdAt).toLocaleString('he-IL')} • שליח: ${esc(o.courierName||'—')}</span><br><span class="tiny">${o.items.map(i=>i.qty+'× '+i.he+' ('+i.price+'₪)').join(' • ')}</span><br><b>סה״כ ${o.total} ₪</b> (מנות ${o.subtotal} + משלוח ${o.fee})<br><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="smallbtn" onclick="reprint(${gi},'sticker')">מדבקה</button><button class="smallbtn" onclick="reprint(${gi},'sushi')">סושי</button><button class="smallbtn" onclick="reprint(${gi},'kitchen-bi')">מטבח דו-לשוני</button><button class="smallbtn" onclick="reprint(${gi},'kitchen-en')">מטבח EN</button><button class="smallbtn" onclick="sendWhatsAppSaved(${gi})">וואטסאפ</button>${!o.done?`<button class="smallbtn" onclick="markDone(${gi})">✅ הושלם</button>`:''}<button class="smallbtn" onclick="togglePaidSaved(${gi})">${o.paid?'סמן לא שולם':'סמן שולם'}</button><button class="smallbtn" onclick="deleteOrder(${gi})">🗑 מחק</button></div></div>`}).join(''):'<p class="muted">אין הזמנות במסנן הזה.</p>'}
+function deleteOrder(idx){if(!confirm('למחוק הזמנה?'))return;orders.splice(idx,1);localStorage.setItem('bazel_orders',JSON.stringify(orders));renderHistory()}
+function clearHistory(){if(!confirm('למחוק את כל ההיסטוריה?'))return;orders=[];localStorage.setItem('bazel_orders',JSON.stringify(orders));renderHistory()}
+function exportCSV(){const list=filteredOrders();if(!list.length){alert('אין הזמנות לייצוא');return}const headers=['מספר הזמנה','תאריך','שעה','לקוח','טלפון','עיר','רחוב','מספר בית','דירה','קומה','קוד כניסה','הערות כתובת','כתובת מלאה','אזור','שליח','טלפון שליח','פריטים','סכום מנות','משלוח','סהכ','שולם','אמצעי תשלום','הערות'];const rows=list.map(o=>{const d=new Date(o.createdAt);return [o.num,d.toLocaleDateString('he-IL'),d.toLocaleTimeString('he-IL'),o.name,o.phone,o.city||'',o.street||'',o.house||'',o.apt||'',o.floor||'',o.code||'',o.addrNotes||'',o.fullAddr,o.zoneName,o.courierName||'',o.courier||'',o.items.map(i=>i.qty+'x '+i.he).join(' | '),o.subtotal,o.fee,o.total,o.paid?'שולם':'לא שולם',o.payMethod||'',(o.notes||'').replace(/\n/g,' ')]});
+const csv='\uFEFF'+[headers,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bazel-orders-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+document.getElementById('menuSearch').addEventListener('input',renderMenu);
+document.getElementById('showOut').addEventListener('change',renderMenu);
+document.getElementById('histSearch').addEventListener('input',renderHistory);
+document.getElementById('histDate').addEventListener('change',renderHistory);
+document.getElementById('histPaid').addEventListener('change',renderHistory);
+document.getElementById('histZone').addEventListener('change',renderHistory);
+['addrCity','addrStreet','addrHouse'].forEach(id=>document.getElementById(id).addEventListener('input',updateWaze));
+(function init(){const hz=document.getElementById('histZone');hz.innerHTML='<option value="all">הכל</option>'+ZONES.map(z=>`<option value="${z.id}">${z.name}</option>`).join('');renderZones();renderCats();renderMenu();renderCart();renderCouriers();renderHistory();setPaid(false);setInterval(()=>{document.querySelectorAll('.timer').forEach(el=>{const created=new Date(el.dataset.created).getTime();const mins=Math.max(0,Math.floor((Date.now()-created)/60000));const secs=Math.max(0,Math.floor(((Date.now()-created)/1000)%60));el.textContent=`⏱ ${mins}:${String(secs).padStart(2,'0')} דק׳`;el.className='timer '+timerClass(mins)});},1000)})();
+</script>
+</body>
+</html>
